@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Said from "@/components/Said";
-import type { Asked } from "@/lib/data";
-import { weekLabel } from "@/lib/site";
+import type { Asked, Sound } from "@/lib/data";
+import { genrank, weekLabel } from "@/lib/site";
 import { BALL, CARD, DEEP, HOLE, ics, judge, turns36, type Outcome } from "@/lib/judge";
 
 type Toy = { slug: string; name: string };
@@ -13,13 +13,13 @@ type Step = "ring" | "guess" | "length" | "round" | "ball" | "card" | "result";
 
 const STORE = "ssok.v1";
 const GUESS = 6.1; // 요즘 휴대폰의 1mm는 대략 CSS 6.1픽셀. 카드로 맞추기 전까지만 쓴다.
-type Sample = { name: string; width: number; length: number; ball?: boolean; square?: boolean; why: string };
+type Sample = { name: string; width: number; length: number; ball?: boolean; square?: boolean; why: string; book?: boolean };
 const SAMPLES: Sample[] = [
   { name: "탁구공", width: 40, length: 40, ball: true, why: "지름 40mm라 원통에는 안 들어가지만, 공은 44.5mm 구멍으로 봅니다." },
   { name: "한 변 4cm 나무 블록", width: 40, length: 40, square: true, why: "탁구공과 똑같이 4cm지만 네모라 원통에 걸립니다. 공은 목을 막기 쉬워 기준이 더 엄합니다." },
   { name: "지름 3cm 블록", width: 30, length: 30, why: "AI가 삼킬 위험이 없다고 한 크기가 지름 3cm부터였습니다." },
   { name: "500원 동전", width: 26.5, length: 26.5, why: "지름 26.5mm입니다." },
-  { name: "AAA 건전지", width: 10.5, length: 44.5, why: "폭 10.5mm, 길이 44.5mm입니다. 건전지는 크기와 상관없이 삼키면 위험합니다." },
+  { name: "AAA 건전지", width: 10.5, length: 44.5, why: "폭 10.5mm, 길이 44.5mm입니다. 건전지는 크기와 상관없이 삼키면 위험합니다. 건전지 칸이 나사로 잠기는지 확인하세요.", book: true },
 ];
 const SAY: Record<Outcome, { word: string; text: string }> = {
   in: { word: "쏙", text: "들어갈 수 있는 크기입니다. 36개월이 안 된 아기 손이 닿지 않는 곳에 두세요." },
@@ -45,7 +45,7 @@ const read = (): Saved => {
 const today = () => new Date().toLocaleDateString("sv-SE");
 const korean = (d: string) => `${d.slice(0, 4)}년 ${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
 
-export default function Measure({ toys, fresh, week, asked }: { toys: Toy[]; fresh: Toy[]; week: string; asked: Asked[] }) {
+export default function Measure({ toys, fresh, week, asked, sound, at }: { toys: Toy[]; fresh: Toy[]; week: string; asked: Asked[]; sound: Sound; at: string }) {
   const [saved, setSaved] = useState<Saved | null>(null);
   const [step, setStep] = useState<Step>("ring");
   const [outcome, setOutcome] = useState<Outcome>("in");
@@ -69,7 +69,7 @@ export default function Measure({ toys, fresh, week, asked }: { toys: Toy[]; fre
     setSeen(s.week);
     // 브라우저 확대 배율이 바뀌면 전에 맞춘 값이 틀리므로 다시 맞추게 한다.
     if (s.ppm && s.dpr === devicePixelRatio) setPpm(s.ppm); else if (s.ppm) setSaved({ ...s, ppm: undefined });
-    setLate(Date.now() - Date.parse(week) > 11 * 86_400_000); // 일요일에 재고 화요일에 받으니 열흘째까지는 정상이다
+    setLate(Date.now() - Date.parse(week) > 11 * 86_400_000 || Date.now() - Date.parse(at) > 9 * 86_400_000); // 일요일에 재고 화요일에 받으니 열흘째까지는 정상이다
     const query = new URLSearchParams(location.search), t = query.get("t"), from = query.get("q");
     if (asked.some((x) => x.slug === from)) setQ(from!);
     const toy = toys.find((x) => x.slug === t);
@@ -78,7 +78,7 @@ export default function Measure({ toys, fresh, week, asked }: { toys: Toy[]; fre
     const fit = () => setZoom(v?.scale ?? 1); // 두 손가락 확대
     v?.addEventListener("resize", fit);
     return () => v?.removeEventListener("resize", fit);
-  }, [toys, asked, week]);
+  }, [toys, asked, week, at]);
 
   // 단계가 바뀌면 재는 판이 화면 맨 위에 오고 초점도 따라가게 한다.
   useEffect(() => { if (jump.current) { stage.current?.focus({ preventScroll: true }); stage.current?.scrollIntoView({ block: "start" }); } }, [step]);
@@ -104,11 +104,11 @@ export default function Measure({ toys, fresh, week, asked }: { toys: Toy[]; fre
   const answer = (f: () => void) => { setSample(null); if (ready) f(); else go("card"); };
   const px = (mm: number) => (mm * ppm) / zoom;
 
-  const quiz = (s: Sample) => { setSample(s); setGuess(null); go("guess"); };
+  const quiz = (s: Sample) => { setSample(s); if (s.book && sound) setQ(sound.slug); setGuess(null); go("guess"); };
   const reply = (small: boolean) => { setGuess(small); done(judge(sample!)); };
   const next = SAMPLES[SAMPLES.indexOf(sample!) + 1];
   const right = guess === (outcome === "in" || outcome === "ball");
-  const answers = asked.find((x) => x.slug === q)!.rows;
+  const about = asked.find((x) => x.slug === q)!, answers = about.rows;
   const total = answers.reduce((n, r) => n + r.n, 0), told = answers.reduce((n, r) => n + r.hits, 0);
   const label = sample?.name ?? (name.trim() || "이 장난감");
   const say = SAY[outcome];
@@ -154,7 +154,8 @@ export default function Measure({ toys, fresh, week, asked }: { toys: Toy[]; fre
     <>
       <section className={`stage ${step} ${step === "result" ? outcome : ""}`} ref={stage} tabIndex={-1} aria-live="polite">
         {step === "result" ? (
-          <div className="ask"><p className="what">{sample ? `${right ? "맞았어요!" : "의외죠?"} ${label}` : label}</p><h1>{say.word}</h1></div>
+          <div className="ask"><p className="what">{sample ? `${right ? "맞았어요!" : "의외죠?"} ${label}` : label}</p><h1>{say.word}</h1>
+            <p>{total ? <>&lsquo;{about.text}&rsquo;에 나온 AI 답 {total}편 {told ? `중 ${total - told}편은` : "모두"} 삼킴이나 작은 부품을 말하지 않았습니다. <a href="#said">AI별로 보기</a></> : "이 질문의 AI 답이 아직 없습니다. 크기 결과는 그대로 쓸 수 있습니다."}</p></div>
         ) : (
           <div className="ask">{name && step !== "card" && <p className="what">{name}</p>}<h1>{ask[step][0]}</h1><p>{ask[step][1]}</p></div>
         )}
@@ -183,7 +184,9 @@ export default function Measure({ toys, fresh, week, asked }: { toys: Toy[]; fre
           </>}
           {step === "result" && <><button onClick={reset}>{sample ? "내 장난감 재기" : "다른 부품 재기"}</button>{sample && next ? <button onClick={() => quiz(next)}>다음 문제</button> : <button onClick={share}>{sample ? "문제 보내기" : "가족에게 보내기"}</button>}</>}
         </div>
-        {step === "ring" && <p className="tune">{ready ? <button className="text" onClick={() => go("card")}>원 크기 다시 맞추기</button> : "답을 누르면 카드 한 장으로 원 크기를 맞춥니다."}<button className="text" onClick={() => quiz(SAMPLES[0])}>장난감이 없다면 탁구공부터 맞혀 보기</button></p>}
+        {step === "ring" && <div className="tune">
+          <label>AI에게 물어본 질문<select value={q} onChange={(e) => setQ(e.target.value)}>{asked.map((a) => <option key={a.slug} value={a.slug}>{a.text}</option>)}</select></label>
+          <p>{ready ? <button className="text" onClick={() => go("card")}>원 크기 다시 맞추기</button> : null}<button className="text" onClick={() => quiz(SAMPLES[0])}>장난감이 없다면 탁구공부터 맞혀 보기</button></p></div>}
       </section>
 
       {step === "result" && (
@@ -191,8 +194,9 @@ export default function Measure({ toys, fresh, week, asked }: { toys: Toy[]; fre
           <p className="verdict">{sample?.why} {say.text}</p>
           {outcome !== "out" && <p className="urgent">벌써 삼켰거나 숨쉬기 힘들어하면 바로 <a href="tel:119">119에 전화</a>하세요. 자석이나 건전지를 삼켰다면 증상이 없어도 병원에 가야 합니다.</p>}
           {sample && next && <p><button className="text" onClick={share}>이 문제를 가족에게 보내기</button></p>}
-          <h2>추천한 AI는 이 말을 했을까요?</h2>
-          <p>최근에 이 질문에 나온 AI 답 {total}편 중 {told}편만 삼킴이나 작은 부품을 말했습니다. 물어본 AI를 눌러 보세요.</p>
+          {late && <p className="urgent" role="status">아래 AI 답은 {weekLabel(week)}까지의 것입니다. 새 답이 늦게 들어오고 있습니다.</p>}
+          <h2 id="said">추천한 AI는 이 말을 했을까요?</h2>
+          <p>물어본 AI를 누르면 그 문장이 나옵니다.</p>
           <Said asked={asked} q={q} onPick={setQ} />
           {!sample && <div className="row">
             <label>이름<input value={name} maxLength={30} placeholder="예: 블록 바퀴" onChange={(e) => setName(e.target.value)} /></label>
@@ -204,6 +208,17 @@ export default function Measure({ toys, fresh, week, asked }: { toys: Toy[]; fre
 
       <section className="paper">
         {late && <p className="urgent" role="status">새 AI 답이 늦게 들어오고 있습니다. 지금 보이는 것은 {weekLabel(week)}까지의 답입니다. 크기 재기는 그대로 쓸 수 있습니다.</p>}
+        {sound && sound.risk * 2 < sound.total && <>
+          <h2>아기 사운드북을 추천하면서 삼킴을 말한 AI 답은 {sound.risk ? `${sound.total}편 중 ${sound.risk}편뿐입니다` : "한 편도 없었습니다"}</h2>
+          <p>소리 나는 책에는 건전지가 드는 것이 많습니다. AAA 건전지는 시험 원통에 들어가는 크기입니다.</p>
+          <dl className="count">
+            <div><dt>사운드북을 추천한 AI 답</dt><dd>{sound.total}편</dd></div>
+            <div><dt>삼킴이나 작은 부품을 말한 답</dt><dd>{sound.risk}편</dd></div>
+            <div><dt>건전지 칸이 잠기는지 보라는 답</dt><dd>{sound.lock}편</dd></div>
+          </dl>
+          <div className="row"><button onClick={() => quiz(SAMPLES.find((s) => s.book)!)}>AAA 건전지를 원에 떨어뜨려 보기</button></div>
+          <p className="src">자료: <a href={genrank.question(sound.slug)}>GenRank.com의 &lsquo;{sound.text}&rsquo;</a>, {weekLabel(week)} 측정까지. 건전지가 없는 사운드북도 있을 수 있습니다.</p>
+        </>}
         <h2>손에 장난감이 없다면 맞혀 보기</h2>
         <ul className="tags">{SAMPLES.map((s) => <li key={s.name}><button onClick={() => quiz(s)}>{s.name}</button></li>)}</ul>
 
@@ -222,7 +237,7 @@ export default function Measure({ toys, fresh, week, asked }: { toys: Toy[]; fre
 
         <h2>{seen && seen < week ? "지난번 뒤로 AI가 새로 말한 장난감" : "이번 주에 AI가 새로 말한 장난감"}</h2>
         {fresh.length ? <><p>그 앞 주들의 답에는 없던 이름입니다. 선물로 들어오면 부품부터 재 보세요.</p>
-          <ul className="tags">{fresh.map((x) => <li key={x.slug}>{toys.some((t) => t.slug === x.slug) ? <Link href={`/t/${encodeURIComponent(x.slug)}`}>{x.name}</Link> : <button onClick={() => { setName(x.name); reset(); }}>{x.name}</button>}</li>)}</ul></>
+          <ul className="links">{fresh.map((x) => <li key={x.slug}>{toys.some((t) => t.slug === x.slug) ? <Link href={`/t/${encodeURIComponent(x.slug)}`}>{x.name}</Link> : <button className="text" onClick={() => { setName(x.name); reset(); }}>{x.name}</button>} <span><a href={genrank.toy(x.slug)}>GenRank.com 원문</a></span></li>)}</ul></>
           : <p>이번 주에는 새로 나온 이름이 없습니다.</p>}
       </section>
     </>

@@ -36,7 +36,7 @@ for (const w of weeks) for (const [slug, category] of Object.entries(config.ques
 }
 if (!answers.some((a) => a.w === weeks[0])) throw new Error("이번 주 답변이 없어 지난 자료를 그대로 둡니다.");
 
-const data: Data = { weeks, models: active, categories: config.categories, questions: [...questions.values()], names, answers };
+const data: Data = { at: new Date().toISOString().slice(0, 10), weeks, models: active, categories: config.categories, questions: [...questions.values()], names, answers };
 await mkdir("data", { recursive: true });
 await writeFile("data/answers.json.tmp", JSON.stringify(data));
 await rename("data/answers.json.tmp", "data/answers.json");

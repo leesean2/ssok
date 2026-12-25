@@ -2,7 +2,7 @@ import Link from "next/link";
 import Measure from "@/components/Measure";
 import Quote from "@/components/Quote";
 import Said from "@/components/Said";
-import { asked, data, early, fresh, gap, overall, since, tally, toys, week } from "@/lib/data";
+import { asked, data, early, fresh, gap, overall, since, sound, tally, toys, week } from "@/lib/data";
 import { genrank, weekLabel } from "@/lib/site";
 import { HOLE } from "@/lib/judge";
 
@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: CHECK }} />
-      <Measure toys={toys.map(({ slug, name }) => ({ slug, name }))} fresh={fresh} week={week} asked={asked} />
+      <Measure toys={toys.map(({ slug, name }) => ({ slug, name }))} fresh={fresh} week={week} asked={asked} sound={sound} at={data.at} />
       <section className="paper" id="ai">
         <h2>삼킴을 얼마나 자주 말하는지는 AI마다 다릅니다</h2>
         <p>장난감, 인형, 보드게임을 물은 질문 {data.questions.length}개에 AI마다 나온 답을 모두 셌습니다. 삼킴이나 작은 부품을 말한 답의 수입니다.</p>
@@ -43,7 +43,7 @@ export default function Home() {
         <h3>AI가 자주 말한 장난감</h3>
         <p>답에 많이 나온 순서입니다. 더 안전하거나 좋은 순서가 아닙니다.</p>
         <ul className="links">{toys.slice(0, 12).map((x) => <li key={x.slug}><Link href={`/t/${encodeURIComponent(x.slug)}`}>{x.name}</Link> <span>답 {x.list.length}편에 나옴, <a href={genrank.toy(x.slug)}>GenRank.com 원문</a></span></li>)}</ul>
-        <p className="src">자료: GenRank.com {Object.entries(data.categories).map(([k, n], i) => <span key={k}>{i > 0 && ", "}<a href={genrank.category(k)}>{n}</a></span>)}, {weekLabel(week)} 측정까지</p>
+        <p className="src">자료: GenRank.com {Object.entries(data.categories).map(([k, n], i) => <span key={k}>{i > 0 && ", "}<a href={genrank.category(k)}>{n}</a></span>)}, {weekLabel(week)} 측정까지. {+data.at.slice(5, 7)}월 {+data.at.slice(8)}일에 받았고, 매주 화요일에 새로 받습니다.</p>
       </section>
     </>
   );

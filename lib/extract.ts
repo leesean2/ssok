@@ -12,9 +12,11 @@ const RISK = new RegExp([
 const NOT_RISK = /삼킬 (위험이 없어|위험이 없는 큼직한|수 없는 구성)|분실 방지|보관 바구니|단추 대신 [^.]*되어 있어|단추나 [^.]*적고 말랑/;
 // 36개월 이상 제품이라고 알린 문장. "36개월까지 쓴다"는 뜻이 다르고, 링크 제목은 답의 말이 아니다.
 const AGE = /연령[^.]{0,12}36\s*개월(?!까지)|36\s*개월\s*이상[^.]*(대상|표시|안내)/;
+// 건전지 칸이 잘 잠기는지 보라는 문장. 앞 문장에서 건전지를 말하고 "나사 잠금"만 적기도 해서 같은 줄에서 찾는다.
+const CELL = /건전지|배터리/, LOCK = /나사|덮개|뚜껑|잠금/;
 const LENGTH = /\d+(?:[.,]\d+)?\s*(?:cm|mm|㎝|㎜|센티|밀리)/i;
 
-export type Found = { risk: string | null; size: string | null; age: string | null };
+export type Found = { risk: string | null; size: string | null; age: string | null; lock: string | null };
 
 const clean = (s: string) => s
   .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") // 링크는 글자만
@@ -28,5 +30,6 @@ export function extract(text: string): Found {
   const risk = size ?? hits[0] ?? null;
   const cut = (s: string | null) => s && (s.length > 140 ? `${s.slice(0, 139)}…` : s);
   const age = text.split(/\n+|(?<=[.!?])\s+/).filter((s) => AGE.test(s) && !s.includes("](")).map(clean).find((s) => !s.includes("|")) ?? null;
-  return { risk: cut(risk), size: cut(size), age: cut(age) };
+  const lock = text.split(/\n+/).filter((l) => CELL.test(l)).flatMap((l) => l.split(/(?<=[.!?])\s+/)).filter((s) => LOCK.test(s) && !s.includes("](")).map(clean)[0] ?? null;
+  return { risk: cut(risk), size: cut(size), age: cut(age), lock: cut(lock) };
 }

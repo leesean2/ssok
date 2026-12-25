@@ -37,6 +37,12 @@ export const gap = asked.filter((x) => x.baby).map((x) => ({
 /** 아기를 두고 물었는데 36개월 이상으로 표시된 제품이 가장 자주 나온 답 */
 export const early = asked.flatMap((x) => x.rows.map((r) => ({ ...r, slug: x.slug, q: x.text }))).filter((r) => r.aged > 1).sort((a, b) => b.aged - a.aged)[0];
 
+/** 사운드북을 물은 답. 건전지가 드는 장난감인데 삼킴과 건전지 칸을 얼마나 말했는지 센다. */
+const book = data.questions.find((q) => q.text.includes("사운드북"));
+const books = data.answers.filter((a) => a.q === book?.slug);
+export const sound = book && books.length ? { slug: book.slug, text: book.text, total: books.length, risk: books.filter((a) => a.risk).length, lock: books.filter((a) => a.lock).length } : null;
+export type Sound = typeof sound;
+
 const byToy = new Map<string, Answer[]>();
 for (const a of data.answers) for (const e of a.e) byToy.set(e, [...(byToy.get(e) ?? []), a]);
 
