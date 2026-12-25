@@ -36,6 +36,6 @@ npm run dev
 
 ## 쓴 자료
 
-- GenRank API v2 (출처: GenRank.com): `/runs`, `/models`, `/questions/{slug}/results`. 답변 전문은 저장하지 않고, 삼킴을 말한 문장 하나와 답에 나온 이름만 남깁니다.
+- GenRank.com API v2 (출처: GenRank.com): `https://www.genrank.com/api/v2` 아래 `/runs`, `/models`, `/questions/{slug}/results`. 요청을 보내는 코드는 [`lib/genrank.ts`](lib/genrank.ts), 받은 답을 `data/answers.json`으로 바꾸는 코드는 [`scripts/sync.ts`](scripts/sync.ts)입니다. 답변 전문은 저장하지 않고, 삼킴을 말한 문장 하나와 답에 나온 이름만 남깁니다.
 - 글꼴: 가석 원, Pretendard (OFL)
 - 만든 도구: Next.js, TypeScript, Claude Code
