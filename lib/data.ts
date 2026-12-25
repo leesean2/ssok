@@ -11,6 +11,26 @@ export const tally = (list: Answer[]) => ({
   total: list.length, risk: list.filter((a) => a.risk).length, size: list.filter((a) => a.size).length,
 });
 
+/** 질문마다 AI별로 센 값. risk와 age는 가장 최근 문장 하나. age는 아기를 두고 물은 질문에서만 뜻이 있다. */
+export const asked = data.questions.map((q) => {
+  const baby = /아기/.test(q.text);
+  const rows = Object.entries(data.models).map(([id, name]) => {
+    const list = data.answers.filter((a) => a.q === q.slug && a.m === id).sort((a, b) => b.w.localeCompare(a.w));
+    const latest = (k: "risk" | "age") => { const a = list.find((x) => x[k]); return a ? { text: a[k]!, w: a.w } : null; };
+    return { name, n: list.length, hits: list.filter((a) => a.risk).length, risk: latest("risk"), aged: baby ? list.filter((a) => a.age).length : 0, age: baby ? latest("age") : null };
+  });
+  return { slug: q.slug, text: q.text, baby, rows };
+});
+export type Asked = (typeof asked)[number];
+
+/** 아기를 두고 물은 질문 가운데 AI끼리 가장 크게 갈린 것. all은 매번 말한 AI, none은 한 번도 말하지 않은 AI. */
+export const gap = asked.filter((x) => x.baby).map((x) => ({
+  ...x, all: x.rows.filter((r) => r.n > 1 && r.hits === r.n).map((r) => r.name), none: x.rows.filter((r) => r.n > 1 && !r.hits).map((r) => r.name),
+})).filter((x) => x.all.length && x.none.length).sort((a, b) => b.all.length - a.all.length || b.none.length - a.none.length)[0];
+
+/** 아기를 두고 물었는데 36개월 이상으로 표시된 제품이 가장 자주 나온 답 */
+export const early = asked.flatMap((x) => x.rows.map((r) => ({ ...r, slug: x.slug, q: x.text }))).filter((r) => r.aged > 1).sort((a, b) => b.aged - a.aged)[0];
+
 const byToy = new Map<string, Answer[]>();
 for (const a of data.answers) for (const e of a.e) byToy.set(e, [...(byToy.get(e) ?? []), a]);
 

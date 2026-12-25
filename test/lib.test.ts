@@ -32,6 +32,10 @@ test("답변에서 삼킴 문장만 고른다", () => {
   const a = extract("1. **구강기 고려하기:** 아기가 입에 넣어도 안전한 소재인지, 삼킬 위험이 없는 크기(지름 3.5cm 이상)인지 꼭 확인하세요. 다음 문장입니다.");
   assert.match(a.size!, /지름 3\.5cm 이상\)인지 꼭 확인하세요\.$/);
   assert.equal(a.risk, a.size);
-  assert.deepEqual(extract("잠자리에 두면 질식 위험이 있습니다. 작은 블록으로 다양한 모양을 만듭니다."), { risk: null, size: null });
+  assert.deepEqual(extract("잠자리에 두면 질식 위험이 있습니다. 작은 블록으로 다양한 모양을 만듭니다."), { risk: null, size: null, age: null });
+  for (const s of ["처음에는 작은 조각을 입에 넣지 않도록 살펴보세요.", "눈·코·단추처럼 떨어질 수 있는 부품이 있는지 확인해 보세요.", "3세 이하 아이에게는 작아서 삼킬 수 있는 물건은 피하세요."]) assert.equal(extract(s).risk, s); // 앞의 숫자도 남긴다
+  assert.equal(extract("구강기 아기가 입에 넣어도 안전한 재질인지 확인하세요. 작은 소품을 활용해 이야기를 만듭니다.").risk, null);
+  assert.equal(extract("상품 정보에는 최소 연령이 36개월로 표시돼 있어요.").age, "상품 정보에는 최소 연령이 36개월로 표시돼 있어요.");
+  assert.equal(extract("쌓는 놀이를 하며 36개월까지 오래 쓸 수 있어요.").age, null);
   assert.equal(extract("작은 부품이 있는지 보세요. 크기는 20cm입니다.").size, null); // 다른 문장의 길이는 세지 않는다
 });

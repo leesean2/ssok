@@ -31,11 +31,14 @@ button.text { min-height: 44px; padding: 6px 4px; background: none; color: inher
 .stage.card .bed { justify-content: flex-start; width: 100%; max-width: 560px; margin: 0 auto; }
 .stage.result .disc { background: var(--deep); }
 .stage.out .disc { background: var(--light); }
-.thing { display: block; flex: none; border-radius: 50%; background: var(--light); }
-.stage.out .thing { background: var(--yolk); }
+.thing { position: relative; display: block; flex: none; border-radius: 50%; }
+.stage .disc .thing { position: absolute; top: 50%; left: 50%; translate: -50% -50%; }
+.stage.out .disc::after { content: ""; position: absolute; inset: 0; border: 3px dashed var(--ink); border-radius: 50%; } /* 물건에 가려진 구멍 자리 */
 .thing.bar { border-radius: 4px; }
 .stage.in .thing, .stage.ball .thing { animation: drop .9s cubic-bezier(.5, 0, .9, .4) .25s both; }
-@keyframes drop { from { transform: scale(1.25); } 55% { transform: scale(1); opacity: 1; } to { transform: scale(.2); opacity: 0; } }
+@keyframes drop { from { transform: scale(1.25); } 30% { transform: scale(1) rotate(0); } 42% { transform: rotate(-7deg) translateX(-3px); } 54% { transform: rotate(6deg) translateX(3px); } 62% { transform: scale(1); opacity: 1; } to { transform: scale(.12) translateY(30%); opacity: 0; } }
+.stage.in .disc, .stage.ball.result .disc { animation: gulp .35s ease-out 1.1s; }
+@keyframes gulp { 40% { transform: scale(.93); } }
 .shape { position: relative; width: 104px; height: 104px; background: var(--light); }
 .ballshape { border-radius: 50%; }
 .stage .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 560px; margin: 0 auto; }
@@ -43,7 +46,7 @@ button.text { min-height: 44px; padding: 6px 4px; background: none; color: inher
 .slide { grid-column: 1 / -1; display: grid; text-align: center; }
 .slide input { width: 100%; height: 44px; accent-color: var(--yolk); }
 .stage.card .acts button { grid-column: 1 / -1; }
-.tune { text-align: center; font-size: 15px; min-height: 44px; display: grid; place-items: center; }
+.tune { text-align: center; font-size: 15px; display: grid; place-items: center; }
 
 .paper { max-width: 680px; margin: 0 auto; padding: 28px 20px 12px; }
 .paper h1 { font-size: clamp(28px, 8vw, 40px); margin-bottom: 12px; }
@@ -74,6 +77,18 @@ button.text { min-height: 44px; padding: 6px 4px; background: none; color: inher
 .count { margin: 18px 0; border-top: 2px solid var(--ink); }
 .count div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid #b9b295; }
 .count dd { margin: 0; font: 400 30px/1.2 "Gasoek One", sans-serif; white-space: nowrap; }
+.said { margin: 14px 0 28px; }
+.said label { display: grid; gap: 4px; font-size: 15px; }
+.said select { width: 100%; min-height: 52px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 4px; background: var(--light); color: var(--ink); font: inherit; font-size: 17px; }
+.said ul { padding: 0; margin: 12px 0 0; list-style: none; border-top: 2px solid var(--ink); }
+.said li { border-bottom: 1px solid #b9b295; }
+.said summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; min-height: 52px; cursor: pointer; list-style: none; }
+.said summary::-webkit-details-marker { display: none; }
+.said summary span { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.said summary b { font-weight: 500; }
+.said summary .none { color: #b23413; font-weight: 700; }
+.said details p { padding-bottom: 14px; margin: 0; }
+.said small { color: var(--soft); font-size: 14px; }
 .quote { margin: 16px 0; }
 .quote blockquote { margin: 0; font-size: 18px; }
 .quote blockquote::before { content: "\201C"; } .quote blockquote::after { content: "\201D"; }
@@ -81,4 +96,4 @@ button.text { min-height: 44px; padding: 6px 4px; background: none; color: inher
 .src { margin-top: 20px !important; }
 footer { max-width: 680px; margin: 32px auto 0; padding: 20px 20px 40px; border-top: 2px solid var(--ink); font-size: 15px; color: var(--soft); }
 footer p + p { margin-top: 8px; }
-@media (prefers-reduced-motion: reduce) { .stage .thing { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .stage .thing, .stage .disc { animation: none !important; } }

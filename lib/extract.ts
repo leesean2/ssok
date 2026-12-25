@@ -1,14 +1,22 @@
 // AI 답변 한 편에서 삼킴이나 작은 부품을 말한 문장을 찾는다.
-// "질식"만 있는 문장은 대개 잠자리나 비닐 이야기라 세지 않는다.
-const RISK = /삼키|삼킬|삼킴|삼켜|삼킨|목에 걸|작은 (부품|부속)/;
+// "질식"만 있는 문장은 대개 잠자리나 비닐 이야기라 세지 않는다. "입에 넣어도 안전한 소재"는 재질 이야기라 세지 않는다.
+// 2026년 11월 29일~12월 20일 주의 답 360편을 읽고 정한 낱말이다.
+const RISK = new RegExp([
+  "삼키|삼킬|삼킴|삼켜|삼킨|목에 걸",
+  "(작은|소형) (부품|부속|조각|부분|장식|자석)|작은 소품이|단추",
+  "입에 넣(지 않|거나)|입에 넣는 (아이는 피|시기라면 큰)",
+  "떨어질 수 있는 부품|부품이 떨어|눈이나 코가 자수",
+].join("|"));
+// 36개월 이상 제품이라고 알린 문장. "36개월까지 쓴다"는 뜻이 다르고, 링크 제목은 답의 말이 아니다.
+const AGE = /연령[^.]{0,12}36\s*개월(?!까지)|36\s*개월\s*이상[^.]*(대상|표시|안내)/;
 const LENGTH = /\d+(?:[.,]\d+)?\s*(?:cm|mm|㎝|㎜|센티|밀리)/i;
 
-export type Found = { risk: string | null; size: string | null };
+export type Found = { risk: string | null; size: string | null; age: string | null };
 
 const clean = (s: string) => s
   .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") // 링크는 글자만
   .replace(/\[\d+(?:,\s*\d+)*\]/g, "")
-  .replace(/[*#>|`]+/g, "").replace(/\s+/g, " ").replace(/^[\s\-•:\d.]+/, "").trim();
+  .replace(/[*#>|`]+/g, "").replace(/\s+/g, " ").replace(/^(?:[\s\-•:]+|\d+[.)]\s+)+/, "").trim();
 
 /** 문장 가운데 소수점(3.2cm)에서 끊기지 않도록 문장부호 뒤에 공백이 있을 때만 나눈다. */
 export function extract(text: string): Found {
@@ -16,5 +24,6 @@ export function extract(text: string): Found {
   const size = hits.find((s) => LENGTH.test(s)) ?? null;
   const risk = size ?? hits[0] ?? null;
   const cut = (s: string | null) => s && (s.length > 140 ? `${s.slice(0, 139)}…` : s);
-  return { risk: cut(risk), size: cut(size) };
+  const age = text.split(/\n+|(?<=[.!?])\s+/).filter((s) => AGE.test(s) && !s.includes("](")).map(clean).find((s) => !s.includes("|")) ?? null;
+  return { risk: cut(risk), size: cut(size), age: cut(age) };
 }

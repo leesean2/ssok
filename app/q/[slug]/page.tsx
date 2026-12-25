@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Quote from "@/components/Quote";
-import { data, question, tally, toys, week } from "@/lib/data";
+import Said from "@/components/Said";
+import { asked, data, question, tally, toys, week } from "@/lib/data";
 import { genrank, weekLabel } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -29,9 +30,11 @@ export default async function Page({ params }: Props) {
     <section className="paper first">
       <h1>{q.text}</h1>
       <p>최근 {data.weeks.length}주 동안 AI가 한 답 {t.total}편 중 <b>{t.risk}편</b>이 삼킴이나 작은 부품을 말했고, 크기를 숫자로 적은 답은 <b>{t.size}편</b>입니다.</p>
-      <p><Link className="button" href="/">받은 장난감 재 보기</Link></p>
+      <p><Link className="button" href={`/?q=${slug}`}>받은 장난감 재 보기</Link></p>
       {named.length > 0 && <><h2>이 질문에서 AI가 말한 장난감</h2>
         <ul className="tags">{named.map((x) => <li key={x.slug}><Link href={`/t/${encodeURIComponent(x.slug)}`}>{x.name}</Link></li>)}</ul></>}
+      <h2>AI마다 말했을까</h2>
+      <Said asked={asked} q={slug} />
       <h2>삼킴을 말한 문장</h2>
       {said.length ? said.map((a) => <Quote key={a.w + a.m} a={a} text={a.risk!} />) : <p>이 질문의 답에는 삼킴이나 작은 부품을 말한 문장이 없습니다. 말하지 않았다고 안전하다는 뜻은 아닙니다.</p>}
       <p className="src">자료: <a href={genrank.question(slug)}>GenRank.com의 이 질문</a>, <a href={genrank.category(q.category)}>{data.categories[q.category]}</a>, {weekLabel(week)} 측정까지</p>
