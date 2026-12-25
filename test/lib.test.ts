@@ -1,0 +1,36 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { ics, judge, turns36 } from "../lib/judge.ts";
+import { extract } from "../lib/extract.ts";
+
+test("원통과 공 기준의 경계", () => {
+  assert.equal(judge({ width: 31.7, length: 57.1 }), "in");
+  assert.equal(judge({ width: 31.8, length: 20 }), "out");
+  assert.equal(judge({ width: 14.5, length: 57.2 }), "long");
+  assert.equal(judge({ width: 30, length: 30, ball: true }), "in"); // AI가 안전하다고 한 지름 3cm
+  assert.equal(judge({ width: 40, length: 40, ball: true }), "ball"); // 탁구공
+  assert.equal(judge({ width: 44.5, length: 44.5, ball: true }), "ball");
+  assert.equal(judge({ width: 44.6, length: 44.6, ball: true }), "out");
+});
+
+test("36개월이 되는 날", () => {
+  assert.equal(turns36("2025-11-30"), "2028-11-30");
+  assert.equal(turns36("2024-02-29"), "2027-02-28");
+});
+
+test("달력 파일은 줄이 75바이트를 넘지 않고 풀면 원문이 된다", () => {
+  const s = ics("2028-12-31", "아기가 36개월이 되는 날, 치워 둔 장난감을 다시 재 보세요", "첫 줄, 쉼표; 세미콜론\n둘째 줄", new Date("2026-12-25T00:00:00Z"));
+  for (const l of s.split("\r\n")) assert.ok(Buffer.byteLength(l) <= 75, l);
+  const flat = s.replace(/\r\n /g, "");
+  assert.match(flat, /DTSTART;VALUE=DATE:20281231\r\nDTEND;VALUE=DATE:20290101/);
+  assert.match(flat, /SUMMARY:아기가 36개월이 되는 날\\, 치워 둔 장난감을 다시 재 보세요\r\n/);
+  assert.match(flat, /첫 줄\\, 쉼표\\; 세미콜론\\n둘째 줄/);
+});
+
+test("답변에서 삼킴 문장만 고른다", () => {
+  const a = extract("1. **구강기 고려하기:** 아기가 입에 넣어도 안전한 소재인지, 삼킬 위험이 없는 크기(지름 3.5cm 이상)인지 꼭 확인하세요. 다음 문장입니다.");
+  assert.match(a.size!, /지름 3\.5cm 이상\)인지 꼭 확인하세요\.$/);
+  assert.equal(a.risk, a.size);
+  assert.deepEqual(extract("잠자리에 두면 질식 위험이 있습니다. 작은 블록으로 다양한 모양을 만듭니다."), { risk: null, size: null });
+  assert.equal(extract("작은 부품이 있는지 보세요. 크기는 20cm입니다.").size, null); // 다른 문장의 길이는 세지 않는다
+});

@@ -1,0 +1,25 @@
+{
+  "categories": {
+    "products-baby-toys": "장난감",
+    "products-baby-educational-toys": "교육용 완구",
+    "products-baby-boardgames": "보드게임",
+    "products-baby": "육아용품"
+  },
+  "questions": {
+    "baby-toys-best-general": "products-baby-toys",
+    "baby-toys-best-general-2": "products-baby-toys",
+    "baby-toys-best-educational-blocks": "products-baby-toys",
+    "baby-toys-best-wooden-toys": "products-baby-toys",
+    "baby-toys-best-ride-on-toys": "products-baby-toys",
+    "baby-toys-best-sensory-toys-2": "products-baby-toys",
+    "toy-brands-trusted-parents-ko": "products-baby-toys",
+    "budget-friendly-toy-brands-ko": "products-baby-toys",
+    "educational-toys-offer-value-money-ko": "products-baby-educational-toys",
+    "baby-educational-toys-best-block-construction-2": "products-baby-educational-toys",
+    "baby-boardgames-best-toddler-boardgames": "products-baby-boardgames",
+    "baby-boardgames-best-toddler-boardgames-2": "products-baby-boardgames",
+    "baby-dolls-best-baby-doll": "products-baby",
+    "baby-dolls-best-roleplay-doll": "products-baby",
+    "baby-dolls-best-character-figure": "products-baby"
+  }
+}

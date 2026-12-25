@@ -1,0 +1,35 @@
+import Link from "next/link";
+import Measure from "@/components/Measure";
+import Quote from "@/components/Quote";
+import { data, fresh, since, tally, toys, week } from "@/lib/data";
+import { genrank, weekLabel } from "@/lib/site";
+import { HOLE } from "@/lib/judge";
+
+export default function Home() {
+  const t = tally(data.answers);
+  const sized = data.answers.filter((a) => a.size);
+  return (
+    <>
+      <Measure toys={toys.map(({ slug, name }) => ({ slug, name }))} fresh={fresh} week={week} />
+      <section className="paper" id="ai">
+        <h2>AI는 조심하라고만 하고, 얼마나 작으면 위험한지는 거의 말하지 않습니다</h2>
+        <p>장난감, 인형, 보드게임을 물은 질문 {data.questions.length}개의 AI 답을 {weekLabel(since)}부터 {weekLabel(week)}까지 읽었습니다.</p>
+        <dl className="count">
+          <div><dt>읽은 답</dt><dd>{t.total}편</dd></div>
+          <div><dt>삼킴이나 작은 부품을 말한 답</dt><dd>{t.risk}편</dd></div>
+          <div><dt>그 문장에 크기를 숫자로 적은 답</dt><dd>{t.size}편</dd></div>
+        </dl>
+        {sized.slice(0, 3).map((a) => <Quote key={a.w + a.q + a.m} a={a} text={a.size!} />)}
+        <p>시험 원통의 지름은 {HOLE}mm입니다. 지름 3cm인 블록은 이보다 작아서 길이가 짧으면 원통에 들어갑니다. 공은 더 엄하게 44.5mm로 봅니다. 위의 &lsquo;지름 3cm 블록&rsquo;을 눌러 보면 바로 보입니다.</p>
+        <h3>질문마다 보기</h3>
+        <ul className="links">{data.questions.map((q) => {
+          const n = tally(data.answers.filter((a) => a.q === q.slug));
+          return <li key={q.slug}><Link href={`/q/${q.slug}`}>{q.text}</Link> <span>답 {n.total}편 중 {n.risk}편이 삼킴을 말함</span></li>;
+        })}</ul>
+        <h3>AI가 자주 말한 장난감</h3>
+        <ul className="tags">{toys.slice(0, 24).map((x) => <li key={x.slug}><Link href={`/t/${encodeURIComponent(x.slug)}`}>{x.name}</Link></li>)}</ul>
+        <p className="src">자료: GenRank.com {Object.entries(data.categories).map(([k, n], i) => <span key={k}>{i > 0 && ", "}<a href={genrank.category(k)}>{n}</a></span>)}, {weekLabel(week)} 측정까지</p>
+      </section>
+    </>
+  );
+}
