@@ -4,11 +4,11 @@
 
 ## 쓰는 순서
 
-<p><img src="docs/first.png" width="200" alt="부품을 흰 원에 올리는 첫 화면"> <img src="docs/guess.png" width="200" alt="탁구공이 삼킬 크기인지 먼저 맞혀 보는 화면"> <img src="docs/result.png" width="200" alt="탁구공이 원에 쏙 들어가는 결과 화면"> <img src="docs/said.png" width="200" alt="AI마다 삼킴을 말했는지 보여 주는 표"></p>
+<p><img src="docs/first.png" width="200" alt="AI에게 물어본 질문을 고르고 부품을 흰 원에 올리는 첫 화면"> <img src="docs/result.png" width="200" alt="쏙이라는 결과 아래에 AI 답 24편 중 10편이 위험을 말하지 않았다고 나오는 화면"> <img src="docs/said.png" width="200" alt="AI마다 삼킴을 말했는지 보여 주는 표"> <img src="docs/book.png" width="200" alt="사운드북을 추천한 AI 답 24편 중 삼킴을 말한 답이 없다고 보여 주는 화면"></p>
 
-1. 부품을 흰 원(지름 31.7mm)에 올립니다. 처음 한 번은 카드로 화면의 실제 크기를 맞춥니다.
+1. 장난감을 추천한 AI에게 물었던 질문을 고르고, 부품을 흰 원(지름 31.7mm)에 올립니다. 처음 한 번은 카드로 화면의 실제 크기를 맞춥니다.
 2. 테두리가 남으면 눕혀서 길이(57.1mm)를 봅니다. 밖으로 나오면 공인지 묻고, 공이면 44.5mm 원으로 다시 봅니다.
-3. 장난감을 추천한 AI에게 물었던 질문을 고르면, AI마다 삼킴이나 작은 부품을 말했는지와 그 문장이 나옵니다.
+3. 결과 바로 아래에 그 질문의 AI 답 가운데 몇 편이 삼킴이나 작은 부품을 말하지 않았는지 나옵니다. "AI별로 보기"를 누르면 AI마다 한 말과 그 문장을 볼 수 있습니다.
 4. 결과를 가족에게 보내거나 우리 집 목록에 적고, 아기가 36개월이 되는 날을 달력에 넣습니다.
 
 장난감이 없으면 탁구공부터 맞혀 볼 수 있습니다.
@@ -19,6 +19,7 @@
 
 장난감, 인형, 보드게임 질문 15개의 4주 치(2026-11-29~2026-12-20) AI 답 360편 중 105편이 삼킴이나 작은 부품을 말했지만, 그 문장에 크기를 숫자로 적은 답은 1편이었습니다. 그 1편은 "지름 3cm 이상"을 삼킬 위험이 없는 크기로 들었는데, 시험 원통의 지름은 31.7mm입니다.
 
+- "아기 사운드북 인기 있는 거 추천해 줘"에 나온 답 24편 가운데 삼킴이나 작은 부품을 말한 답은 없었고, 건전지 칸이 잠기는지 보라는 답은 1편이었습니다. AAA 건전지는 시험 원통에 들어가는 크기입니다.
 - "돌 아기 블록 교구 추천해 줘"에 GPT와 Claude는 네 번 모두 삼킴이나 작은 부품을 말했고, 네이버 AI 브리핑은 네 번 모두 말하지 않았습니다.
 - 같은 질문에 네이버 AI 탭은 네 번 중 세 번, 최소 연령이 36개월로 표시된 제품을 답에 넣었습니다. 연령 표시도 함께 알려 주었습니다.
 - AI마다 센 값은 질문을 모두 합친 60편으로도 보여 줍니다. 제품 자랑이나 부품 정리 요령처럼 조심하라는 말이 아닌 문장은 빼고 셉니다.
@@ -45,6 +46,6 @@ npm run dev
 
 ## 쓴 자료
 
-- GenRank.com API v2 (출처: GenRank.com): `https://www.genrank.com/api/v2` 아래 `/runs`, `/models`, `/questions/{slug}/results`. 요청을 보내는 코드는 [`lib/genrank.ts`](lib/genrank.ts), 받은 답을 `data/answers.json`으로 바꾸는 코드는 [`scripts/sync.ts`](scripts/sync.ts)입니다. 답변 전문은 저장하지 않고, 삼킴을 말한 문장 하나와 답에 나온 이름만 남깁니다.
+- GenRank.com API v2 (출처: GenRank.com): `https://www.genrank.com/api/v2` 아래 `/runs`, `/models`, `/questions/{slug}/results`. 요청을 보내는 코드는 [`lib/genrank.ts`](lib/genrank.ts), 받은 답을 `data/answers.json`으로 바꾸는 코드는 [`scripts/sync.ts`](scripts/sync.ts)입니다. 답변 전문은 저장하지 않고, 삼킴, 크기, 연령, 건전지 칸을 말한 문장을 하나씩과 답에 나온 이름만 남깁니다.
 - 글꼴: 가석 원, Pretendard (OFL)
 - 만든 도구: Next.js, TypeScript, Claude Code
