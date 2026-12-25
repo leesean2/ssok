@@ -11,10 +11,16 @@ export const tally = (list: Answer[]) => ({
   total: list.length, risk: list.filter((a) => a.risk).length, size: list.filter((a) => a.size).length,
 });
 
+/** AI 이름은 가나다순으로만 놓는다. 자료에 적힌 순서대로 두면 늘 같은 AI가 맨 위에 온다. */
+const models = Object.entries(data.models).sort((a, b) => a[1].localeCompare(b[1], "ko"));
+
+/** 질문을 모두 합쳐 AI별로 센 값. 질문 하나는 답이 몇 편뿐이라 이것과 함께 보여 준다. */
+export const overall = models.map(([id, name]) => ({ name, ...tally(data.answers.filter((a) => a.m === id)) }));
+
 /** 질문마다 AI별로 센 값. risk와 age는 가장 최근 문장 하나. age는 아기를 두고 물은 질문에서만 뜻이 있다. */
 export const asked = data.questions.map((q) => {
   const baby = /아기/.test(q.text);
-  const rows = Object.entries(data.models).map(([id, name]) => {
+  const rows = models.map(([id, name]) => {
     const list = data.answers.filter((a) => a.q === q.slug && a.m === id).sort((a, b) => b.w.localeCompare(a.w));
     const latest = (k: "risk" | "age") => { const a = list.find((x) => x[k]); return a ? { text: a[k]!, w: a.w } : null; };
     return { name, n: list.length, hits: list.filter((a) => a.risk).length, risk: latest("risk"), aged: baby ? list.filter((a) => a.age).length : 0, age: baby ? latest("age") : null };

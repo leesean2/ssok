@@ -2,7 +2,7 @@ import Link from "next/link";
 import Measure from "@/components/Measure";
 import Quote from "@/components/Quote";
 import Said from "@/components/Said";
-import { asked, data, early, fresh, gap, since, tally, toys, week } from "@/lib/data";
+import { asked, data, early, fresh, gap, overall, since, tally, toys, week } from "@/lib/data";
 import { genrank, weekLabel } from "@/lib/site";
 import { HOLE } from "@/lib/judge";
 
@@ -17,10 +17,14 @@ export default function Home() {
       <script dangerouslySetInnerHTML={{ __html: CHECK }} />
       <Measure toys={toys.map(({ slug, name }) => ({ slug, name }))} fresh={fresh} week={week} asked={asked} />
       <section className="paper" id="ai">
-        <h2>같은 질문을 해도, 어떤 AI는 삼킴을 말하지 않습니다</h2>
+        <h2>삼킴을 얼마나 자주 말하는지는 AI마다 다릅니다</h2>
+        <p>장난감, 인형, 보드게임을 물은 질문 {data.questions.length}개에 AI마다 나온 답을 모두 셌습니다. 삼킴이나 작은 부품을 말한 답의 수입니다.</p>
+        <dl className="count">{overall.map((r) => <div key={r.name}><dt>{r.name}</dt><dd>{r.total}편 중 {r.risk}편</dd></div>)}</dl>
+        <p className="src">보드게임처럼 삼킴 이야기가 덜 필요한 질문도 섞여 있습니다. 많이 말한 AI가 더 안전한 장난감을 추천한다는 뜻은 아닙니다.</p>
+        <h3>가장 크게 갈린 질문</h3>
         {gap && <><p>&lsquo;{gap.text}&rsquo;에 {gap.all.join(", ")}의 답은 매주 삼킴이나 작은 부품을 말했습니다. {gap.none.join(", ")}의 답은 한 번도 말하지 않았습니다.</p><Said asked={[gap]} q={gap.slug} /></>}
         {early && <><h3>아기 것을 물었는데 36개월 이상 제품이 나옵니다</h3>
-          <p>&lsquo;{early.q}&rsquo;에 대한 {early.name}의 답 {early.n}편 중 {early.aged}편에는 36개월 이상으로 표시된 제품이 있었습니다.</p>
+          <p>&lsquo;{early.q}&rsquo;에 대한 {early.name}의 답 {early.n}편 중 {early.aged}편에는 36개월 이상으로 표시된 제품이 있었습니다. 이 AI는 연령 표시를 함께 알려 주었습니다. 연령을 적지 않은 답은 셀 수 없어, 다른 AI가 이런 제품을 덜 추천했다는 뜻은 아닙니다.</p>
           <figure className="quote"><blockquote>{early.age!.text}</blockquote><figcaption>{early.name}, {weekLabel(early.age!.w)}. 질문: <a href={genrank.question(early.slug)}>{early.q}</a></figcaption></figure></>}
         <h3>얼마나 작으면 위험한지는 거의 말하지 않습니다</h3>
         <p>장난감, 인형, 보드게임을 물은 질문 {data.questions.length}개의 AI 답을 {weekLabel(since)}부터 {weekLabel(week)}까지 읽었습니다.</p>
@@ -37,6 +41,7 @@ export default function Home() {
           return <li key={q.slug}><Link href={`/q/${q.slug}`}>{q.text}</Link> <span>답 {n.total}편 중 {n.risk}편이 말함, <a href={genrank.question(q.slug)}>GenRank.com 원문</a></span></li>;
         })}</ul>
         <h3>AI가 자주 말한 장난감</h3>
+        <p>답에 많이 나온 순서입니다. 더 안전하거나 좋은 순서가 아닙니다.</p>
         <ul className="links">{toys.slice(0, 12).map((x) => <li key={x.slug}><Link href={`/t/${encodeURIComponent(x.slug)}`}>{x.name}</Link> <span>답 {x.list.length}편에 나옴, <a href={genrank.toy(x.slug)}>GenRank.com 원문</a></span></li>)}</ul>
         <p className="src">자료: GenRank.com {Object.entries(data.categories).map(([k, n], i) => <span key={k}>{i > 0 && ", "}<a href={genrank.category(k)}>{n}</a></span>)}, {weekLabel(week)} 측정까지</p>
       </section>
