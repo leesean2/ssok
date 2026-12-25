@@ -23,6 +23,12 @@ const SAY: Record<Outcome, { word: string; text: string }> = {
   out: { word: "안 들어가요", text: "시험 원통보다 큽니다. 다만 떨어지는 부품이 있으면 그것도 따로 재 보세요. 크다고 안전하다는 뜻은 아닙니다." },
 };
 
+// 삼성 인터넷의 어두운 모드는 배경색과 SVG를 어둡게 바꾸고 이를 막는 선언도 따르지 않는다. canvas는 바꾸지 않아 흰 원을 canvas로 칠한다.
+const Lit = () => <canvas className="lit" width={1} height={1} ref={(c) => {
+  const x = c?.getContext("2d");
+  if (x) { x.fillStyle = "#fffdf4"; x.fillRect(0, 0, 1, 1); }
+}} />;
+
 const read = (): Saved => {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) ?? "{}");
@@ -46,6 +52,8 @@ export default function Measure({ toys, fresh, week }: { toys: Toy[]; fresh: Toy
   const jump = useRef(false);
 
   useEffect(() => {
+    Object.assign(window, { ssokReady: true }); // app/page.tsx의 확인 스크립트가 본다
+    document.querySelector(".offline")?.remove(); // 늦게라도 준비되면 안내를 지운다
     const s = read();
     setSaved(s);
     setSeen(s.week);
@@ -132,10 +140,11 @@ export default function Measure({ toys, fresh, week }: { toys: Toy[]; fresh: Toy
         )}
 
         <div className="bed" aria-hidden="true">
-          {step === "length" ? <i className="disc slot" style={{ width: px(HOLE), height: px(DEEP) }} />
-            : step === "card" ? <i className="disc cardbox" style={{ width: px(CARD), height: px(34) }} />
-            : step === "round" ? <><i className="shape ballshape" /><i className="shape boxshape" /></>
+          {step === "length" ? <i className="disc slot" style={{ width: px(HOLE), height: px(DEEP) }}><Lit /></i>
+            : step === "card" ? <i className="disc cardbox" style={{ width: px(CARD), height: px(34) }}><Lit /></i>
+            : step === "round" ? <><i className="shape ballshape"><Lit /></i><i className="shape boxshape"><Lit /></i></>
             : <i className="disc" style={{ width: px(disc), height: px(disc) }}>
+                {step !== "result" && <Lit />}
                 {step === "result" && sample && <b className={sample.ball || sample.width === sample.length ? "thing" : "thing bar"} style={{ width: px(sample.width), height: px(sample.ball ? sample.width : Math.min(sample.length, sample.width * 4.3)) }} />}
                 {step === "result" && !sample && <b className="thing" style={{ width: outcome === "out" ? "112%" : "72%", height: outcome === "out" ? "112%" : "72%" }} />}
               </i>}
@@ -174,7 +183,7 @@ export default function Measure({ toys, fresh, week }: { toys: Toy[]; fresh: Toy
         <h2>우리 집 장난감</h2>
         <div className="row">
           <label>아기 생일<input type="date" max={saved ? today() : undefined} value={saved?.birth ?? ""} onChange={(e) => save({ birth: e.target.value || undefined })} /></label>
-          {month36 && !grown && <button onClick={calendar}>36개월 되는 날 달력에 넣기</button>}
+          {month36 && !grown && <button onClick={calendar}>36개월 날 달력에 넣기</button>}
         </div>
         {month36 && <p>{grown ? "36개월이 지났습니다. 이 크기 기준은 36개월 미만에 맞춘 것이지만, 동생이 있거나 아직 입에 넣는 아이라면 계속 조심하세요." : `${korean(month36)}에 36개월이 됩니다. 그때까지 쏙 들어가는 장난감은 치워 두세요.`}</p>}
         {saved && saved.items.length > 0 ? (

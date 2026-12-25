@@ -5,11 +5,15 @@ import { data, fresh, since, tally, toys, week } from "@/lib/data";
 import { genrank, weekLabel } from "@/lib/site";
 import { HOLE } from "@/lib/judge";
 
+// 전파가 끊겨 스크립트를 하나라도 못 받으면 버튼이 눌리지 않는다. 다 받을 때까지 기다렸다가 재는 판이 준비되지 않았으면 알린다.
+const CHECK = `addEventListener("load",function(){setTimeout(function(){if(window.ssokReady)return;var b=document.createElement("button");b.className="offline";b.textContent="화면을 다 받지 못해 버튼이 눌리지 않습니다. 눌러서 다시 열기";b.onclick=function(){location.reload()};document.body.prepend(b)},2000)})`;
+
 export default function Home() {
   const t = tally(data.answers);
   const sized = data.answers.filter((a) => a.size);
   return (
     <>
+      <script dangerouslySetInnerHTML={{ __html: CHECK }} />
       <Measure toys={toys.map(({ slug, name }) => ({ slug, name }))} fresh={fresh} week={week} />
       <section className="paper" id="ai">
         <h2>AI는 조심하라고만 하고, 얼마나 작으면 위험한지는 거의 말하지 않습니다</h2>

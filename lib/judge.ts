@@ -34,6 +34,6 @@ export function ics(date: string, title: string, note: string, stamp: Date): str
     `DTSTAMP:${stamp.toISOString().replace(/[-:]|\.\d+/g, "")}`, `DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${next}`,
     `SUMMARY:${esc(title)}`, `DESCRIPTION:${esc(note)}`, "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(title)}`,
     "TRIGGER:PT9H", "END:VALARM", "END:VEVENT", "END:VCALENDAR"];
-  // 한 줄은 75바이트까지라 한글 24자마다 접는다.
-  return lines.flatMap((l) => l.match(/^.{1,24}|.{1,23}/gu)!.map((p, i) => (i ? ` ${p}` : p))).join("\r\n") + "\r\n";
+  // 한 줄은 75바이트까지라 넘는 줄만 한글 24자마다 접는다. 날짜 줄을 접으면 못 읽는 달력 앱이 있을 수 있다.
+  return lines.flatMap((l) => new TextEncoder().encode(l).length <= 75 ? [l] : l.match(/^.{1,24}|.{1,23}/gu)!.map((p, i) => (i ? ` ${p}` : p))).join("\r\n") + "\r\n";
 }

@@ -21,6 +21,7 @@ test("36개월이 되는 날", () => {
 test("달력 파일은 줄이 75바이트를 넘지 않고 풀면 원문이 된다", () => {
   const s = ics("2028-12-31", "아기가 36개월이 되는 날, 치워 둔 장난감을 다시 재 보세요", "첫 줄, 쉼표; 세미콜론\n둘째 줄", new Date("2026-12-25T00:00:00Z"));
   for (const l of s.split("\r\n")) assert.ok(Buffer.byteLength(l) <= 75, l);
+  assert.match(s, /\r\nDTSTART;VALUE=DATE:20281231\r\n/); // 짧은 줄은 접지 않는다
   const flat = s.replace(/\r\n /g, "");
   assert.match(flat, /DTSTART;VALUE=DATE:20281231\r\nDTEND;VALUE=DATE:20290101/);
   assert.match(flat, /SUMMARY:아기가 36개월이 되는 날\\, 치워 둔 장난감을 다시 재 보세요\r\n/);

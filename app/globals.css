@@ -1,4 +1,4 @@
-:root { --green: #14453b; --deep: #0c2f28; --light: #fffdf4; --paper: #f4ecd6; --ink: #17302a; --soft: #4c6159; --hot: #ff7d5c; --yolk: #ffd34e; }
+:root { color-scheme: only light; --green: #14453b; --deep: #0c2f28; --light: #fffdf4; --paper: #f4ecd6; --ink: #17302a; --soft: #4c6159; --hot: #ff7d5c; --yolk: #ffd34e; }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--paper); color: var(--ink); font: 400 17px/1.65 "Pretendard Variable", sans-serif; word-break: keep-all; overflow-wrap: anywhere; -webkit-text-size-adjust: 100%; }
 a { color: inherit; text-underline-offset: 3px; }
@@ -25,6 +25,7 @@ button.text { min-height: 44px; padding: 6px 4px; background: none; color: inher
 .ask .what { margin: 0; font-weight: 650; }
 .bed { display: flex; align-items: center; justify-content: center; gap: 28px; pointer-events: none; }
 .disc { position: relative; display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--light); }
+.lit { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
 .slot { border-radius: 0; }
 .cardbox { border-radius: 0; }
 .stage.card .bed { justify-content: flex-start; width: 100%; max-width: 560px; margin: 0 auto; }
@@ -35,7 +36,7 @@ button.text { min-height: 44px; padding: 6px 4px; background: none; color: inher
 .thing.bar { border-radius: 4px; }
 .stage.in .thing, .stage.ball .thing { animation: drop .9s cubic-bezier(.5, 0, .9, .4) .25s both; }
 @keyframes drop { from { transform: scale(1.25); } 55% { transform: scale(1); opacity: 1; } to { transform: scale(.2); opacity: 0; } }
-.shape { width: 104px; height: 104px; background: var(--light); }
+.shape { position: relative; width: 104px; height: 104px; background: var(--light); }
 .ballshape { border-radius: 50%; }
 .stage .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 560px; margin: 0 auto; }
 .stage .acts button { min-height: 60px; background: var(--light); color: var(--ink); }
@@ -57,6 +58,7 @@ button.text { min-height: 44px; padding: 6px 4px; background: none; color: inher
 .row label { display: grid; gap: 4px; flex: 1 1 160px; font-size: 15px; }
 .row button { flex: 1 1 200px; }
 .row input { width: 100%; height: 52px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--light); font-size: 17px; }
+.offline { position: sticky; top: 0; z-index: 1; width: 100%; border-radius: 0; background: var(--yolk); color: var(--ink); }
 .note { position: sticky; bottom: 0; padding: 14px 20px; background: var(--ink); color: var(--light); text-align: center; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 12px 0; list-style: none; }
 .tags a, .tags button { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 4px; background: none; color: var(--ink); font-weight: 550; text-decoration: none; }
