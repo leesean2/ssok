@@ -18,8 +18,7 @@ export default {
   turbopack: { root: import.meta.dirname },
   outputFileTracingIncludes: {
     "/card/**": [
-      "./node_modules/@fontsource/gasoek-one/files/gasoek-one-{korean,latin}-400-normal.woff",
-      "./node_modules/pretendard/dist/public/static/Pretendard-SemiBold.otf",
+      "./node_modules/pretendard/dist/public/static/Pretendard-{Bold,SemiBold}.otf",
     ],
   },
   headers: async () => [{

@@ -4,9 +4,9 @@
 
 ## 쓰는 순서
 
-<p><img src="docs/first.png" width="200" alt="AI에게 물어본 질문을 고르고 부품을 흰 원에 올리는 첫 화면"> <img src="docs/result.png" width="200" alt="쏙이라는 결과 아래에 AI 답 24편 중 10편이 위험을 말하지 않았다고 나오는 화면"> <img src="docs/said.png" width="200" alt="AI마다 삼킴을 말했는지 보여 주는 표"> <img src="docs/book.png" width="200" alt="사운드북을 추천한 AI 답 24편 중 삼킴을 말한 답이 없다고 보여 주는 화면"></p>
+<p><img src="docs/first.png" width="200" alt="부품을 흰 원에 올리는 첫 화면"> <img src="docs/result.png" width="200" alt="쏙이라는 결과 아래에 AI 답 24편 중 10편이 삼킴을 말하지 않았다고 나오는 화면"> <img src="docs/said.png" width="200" alt="질문을 고르면 AI마다 삼킴을 몇 번 말했는지 막대로 보여 주는 화면"> <img src="docs/book.png" width="200" alt="사운드북을 추천한 AI 답 24편 중 삼킴을 말한 답이 없다고 보여 주는 화면"></p>
 
-1. 장난감을 추천한 AI에게 물었던 질문을 고르고, 부품을 흰 원(지름 31.7mm)에 올립니다. 처음 한 번은 카드로 화면의 실제 크기를 맞춥니다.
+1. 부품을 흰 원(지름 31.7mm)에 올립니다. 그 아래에서 장난감을 추천한 AI에게 물었던 질문을 고를 수 있습니다. 처음 한 번은 카드로 화면의 실제 크기를 맞춥니다.
 2. 테두리가 남으면 눕혀서 길이(57.1mm)를 봅니다. 밖으로 나오면 공인지 묻고, 공이면 44.5mm 원으로 다시 봅니다.
 3. 결과 바로 아래에 그 질문의 AI 답 가운데 몇 편이 삼킴이나 작은 부품을 말하지 않았는지 나옵니다. "AI별로 보기"를 누르면 AI마다 한 말과 그 문장을 볼 수 있습니다.
 4. 결과를 가족에게 보내거나 우리 집 목록에 적고, 아기가 36개월이 되는 날을 달력에 넣습니다.
@@ -47,5 +47,6 @@ npm run dev
 ## 쓴 자료
 
 - GenRank.com API v2 (출처: GenRank.com): `https://www.genrank.com/api/v2` 아래 `/runs`, `/models`, `/questions/{slug}/results`. 요청을 보내는 코드는 [`lib/genrank.ts`](lib/genrank.ts), 받은 답을 `data/answers.json`으로 바꾸는 코드는 [`scripts/sync.ts`](scripts/sync.ts)입니다. 답변 전문은 저장하지 않고, 삼킴, 크기, 연령, 건전지 칸을 말한 문장을 하나씩과 답에 나온 이름만 남깁니다.
-- 글꼴: 가석 원, Pretendard (OFL)
+- 글꼴: Noto Sans KR, 공유 그림은 Pretendard (OFL)
+- 화면 디자인: juice가 만든 시안을 이 서비스의 순서와 자료에 맞게 옮겼습니다.
 - 만든 도구: Next.js, TypeScript, Claude Code

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Bars, { Track } from "@/components/Bars";
 import Said from "@/components/Said";
 import type { Asked, Sound } from "@/lib/data";
 import { genrank, weekLabel } from "@/lib/site";
@@ -29,12 +30,12 @@ const SAY: Record<Outcome, { word: string; text: string }> = {
 };
 
 // 삼성 인터넷의 어두운 모드는 배경색과 SVG를 어둡게 바꾸고 이를 막는 선언도 따르지 않는다. canvas는 바꾸지 않아 흰 원을 canvas로 칠한다.
-const Lit = ({ color = "#fffdf4" }) => <canvas className="lit" width={1} height={1} ref={(c) => {
+const Lit = ({ color = "#ffffff" }) => <canvas className="lit" width={1} height={1} ref={(c) => {
   const x = c?.getContext("2d");
   if (x) { x.fillStyle = color; x.fillRect(0, 0, 1, 1); }
 }} />;
 
-const YOLK = "#ffd34e"; // globals.css의 --yolk와 같은 색
+const YELLOW = "#ffcb00"; // globals.css의 --yellow와 같은 색
 
 const read = (): Saved => {
   try {
@@ -45,13 +46,14 @@ const read = (): Saved => {
 const today = () => new Date().toLocaleDateString("sv-SE");
 const korean = (d: string) => `${d.slice(0, 4)}년 ${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
 
-export default function Measure({ toys, fresh, week, asked, sound, at }: { toys: Toy[]; fresh: Toy[]; week: string; asked: Asked[]; sound: Sound; at: string }) {
+export default function Measure({ toys, fresh, week, asked, sound, at, children }: { toys: Toy[]; fresh: Toy[]; week: string; asked: Asked[]; sound: Sound; at: string; children: React.ReactNode }) {
   const [saved, setSaved] = useState<Saved | null>(null);
   const [step, setStep] = useState<Step>("ring");
   const [outcome, setOutcome] = useState<Outcome>("in");
   const [sample, setSample] = useState<Sample | null>(null);
   const [guess, setGuess] = useState<boolean | null>(null); // 삼킬 크기라고 했는지
   const [q, setQ] = useState(asked.find((x) => x.baby)?.slug ?? asked[0].slug);
+  const [all, setAll] = useState(false); // 질문 목록을 다 펼쳤는지
   const [late, setLate] = useState(false);
   const [name, setName] = useState("");
   const [ppm, setPpm] = useState(GUESS);
@@ -150,91 +152,116 @@ export default function Measure({ toys, fresh, week, asked, sound, at }: { toys:
     card: ["카드로 크기를 맞춰 주세요", "폰마다 화면 크기가 달라 한 번만 맞춥니다. 신용카드나 교통카드의 짧은 변을 흰 칸 왼쪽 끝에 대고, 오른쪽 끝이 맞을 때까지 미세요."],
   };
 
+  const order = [...asked.filter((x) => x.baby), ...asked.filter((x) => !x.baby)];
+  const danger = step === "result" && outcome !== "out";
+
   return (
     <>
-      <section className={`stage ${step} ${step === "result" ? outcome : ""}`} ref={stage} tabIndex={-1} aria-live="polite">
-        {step === "result" ? (
-          <div className="ask"><p className="what">{sample ? `${right ? "맞았어요!" : "의외죠?"} ${label}` : label}</p><h1>{say.word}</h1>
-            <p>{total ? <>&lsquo;{about.text}&rsquo;에 나온 AI 답 {total}편 {told ? `중 ${total - told}편은` : "모두"} 삼킴이나 작은 부품을 말하지 않았습니다. <a href="#said">AI별로 보기</a></> : "이 질문의 AI 답이 아직 없습니다. 크기 결과는 그대로 쓸 수 있습니다."}</p></div>
-        ) : (
-          <div className="ask">{name && step !== "card" && <p className="what">{name}</p>}<h1>{ask[step][0]}</h1><p>{ask[step][1]}</p></div>
-        )}
+      <section className={`slab tool ${step} ${step === "result" ? outcome : ""}`} ref={stage} tabIndex={-1} aria-live="polite">
+        <div className="tool-header">
+          {step === "result" ? <div><p className="what">{sample ? `${right ? "맞았어요!" : "의외죠?"} ${label}` : label}</p><h1>{danger ? <mark>{say.word}</mark> : say.word}</h1></div>
+            : <div>{name && step !== "card" && <p className="what">{name}</p>}<h1>{ask[step][0]}</h1></div>}
+          <span className="spec">36개월 미만 기준</span>
+        </div>
 
-        <div className="bed" aria-hidden="true">
-          {step === "length" ? <i className="disc slot" style={{ width: px(HOLE), height: px(DEEP) }}><Lit /></i>
-            : step === "card" ? <i className="disc cardbox" style={{ width: px(CARD), height: px(34) }}><Lit /></i>
-            : step === "guess" && sample ? <b className={shape(sample)} style={box(sample)}><Lit color={YOLK} /></b>
-            : step === "round" ? <><i className="shape ballshape"><Lit /></i><i className="shape boxshape"><Lit /></i></>
-            : <i className="disc" style={{ width: px(disc), height: px(disc) }}>
-                {step !== "result" && <Lit />}
-                {step === "result" && sample && <b className={shape(sample)} style={box(sample)}><Lit color={YOLK} /></b>}
-                {step === "result" && !sample && <b className="thing" style={{ width: outcome === "out" ? "112%" : "72%", height: outcome === "out" ? "112%" : "72%" }}><Lit color={YOLK} /></b>}
-              </i>}
+        <div className="bench">
+          <div className="bed" aria-hidden="true" style={step === "result" && sample ? { minHeight: box(sample).height } : undefined}>
+            {step === "length" ? <i className="disc slot" style={{ width: px(HOLE), height: px(DEEP) }}><Lit /></i>
+              : step === "card" ? <i className="disc cardbox" style={{ width: px(CARD), height: px(34) }}><Lit /></i>
+              : step === "guess" && sample ? <b className={shape(sample)} style={box(sample)}><Lit color={YELLOW} /></b>
+              : step === "round" ? <><i className="shape"><Lit /></i><i className="shape boxshape"><Lit /></i></>
+              : <i className="disc" style={{ width: px(disc), height: px(disc) }}>
+                  {step !== "result" && <Lit />}
+                  {step === "result" && sample && <b className={shape(sample)} style={box(sample)}><Lit color={YELLOW} /></b>}
+                  {step === "result" && !sample && <b className="thing" style={{ width: outcome === "out" ? "112%" : "72%", height: outcome === "out" ? "112%" : "72%" }}><Lit color={YELLOW} /></b>}
+                </i>}
+          </div>
+          {step !== "result" && <p className="hint">{ask[step][1]}</p>}
         </div>
 
         <div className="acts">
-          {step === "ring" && <><button onClick={() => answer(() => go("length"))}>테두리가 남아요</button><button onClick={() => answer(() => go("round"))}>밖으로 나와요</button></>}
-          {step === "guess" && <><button onClick={() => reply(true)}>삼킬 크기예요</button><button onClick={() => reply(false)}>괜찮은 크기예요</button></>}
-          {step === "length" && <><button onClick={() => done("in")}>다 들어가요</button><button onClick={() => done("long")}>끝이 나와요</button></>}
-          {step === "round" && <><button onClick={() => go("ball")}>둥글어요</button><button onClick={() => done("out")}>아니요</button></>}
-          {step === "ball" && <><button onClick={() => done("ball")}>테두리가 남아요</button><button onClick={() => done("out")}>밖으로 나와요</button></>}
+          {step === "ring" && <><button className="primary" onClick={() => answer(() => go("length"))}>테두리가 남아요</button><button className="primary" onClick={() => answer(() => go("round"))}>밖으로 나와요</button></>}
+          {step === "guess" && <><button className="primary" onClick={() => reply(true)}>삼킬 크기예요</button><button className="primary" onClick={() => reply(false)}>괜찮은 크기예요</button></>}
+          {step === "length" && <><button className="primary" onClick={() => done("in")}>다 들어가요</button><button className="primary" onClick={() => done("long")}>끝이 나와요</button></>}
+          {step === "round" && <><button className="primary" onClick={() => go("ball")}>둥글어요</button><button className="primary" onClick={() => done("out")}>아니요</button></>}
+          {step === "ball" && <><button className="primary" onClick={() => done("ball")}>테두리가 남아요</button><button className="primary" onClick={() => done("out")}>밖으로 나와요</button></>}
           {step === "card" && <>
             <label className="slide">흰 칸 너비<input type="range" min={3.4} max={6.9} step={0.02} value={ppm} onChange={(e) => setPpm(+e.target.value)} /></label>
-            <button onClick={() => { save({ ppm, dpr: devicePixelRatio }); go("ring"); }}>맞았어요</button>
+            <button className="primary wide" onClick={() => { save({ ppm, dpr: devicePixelRatio }); go("ring"); }}>맞았어요</button>
           </>}
-          {step === "result" && <><button onClick={reset}>{sample ? "내 장난감 재기" : "다른 부품 재기"}</button>{sample && next ? <button onClick={() => quiz(next)}>다음 문제</button> : <button onClick={share}>{sample ? "문제 보내기" : "가족에게 보내기"}</button>}</>}
+          {step === "result" && <><button className="primary" onClick={reset}>{sample ? "내 장난감 재기" : "다른 부품 재기"}</button>{sample && next ? <button className="secondary" onClick={() => quiz(next)}>다음 문제</button> : <button className="secondary" onClick={share}>{sample ? "문제 보내기" : "가족에게 보내기"}</button>}</>}
         </div>
-        {step === "ring" && <div className="tune">
-          <label>AI에게 물어본 질문<select value={q} onChange={(e) => setQ(e.target.value)}>{asked.map((a) => <option key={a.slug} value={a.slug}>{a.text}</option>)}</select></label>
-          <p>{ready ? <button className="text" onClick={() => go("card")}>원 크기 다시 맞추기</button> : null}<button className="text" onClick={() => quiz(SAMPLES[0])}>장난감이 없다면 탁구공부터 맞혀 보기</button></p></div>}
+        {step === "ring" && <div className="acts">
+          <button className={ready ? "secondary" : "secondary wide"} onClick={() => quiz(SAMPLES[0])}>탁구공 맞혀 보기</button>
+          {ready && <button className="secondary" onClick={() => go("card")}>원 다시 맞추기</button>}
+        </div>}
+
+        {step === "ring" && <div className="outcome"><span className="badge">보는 법</span><p>부품이 흰 원({HOLE}mm)과 깊이 {DEEP}mm 안에 다 들어가면 <b>아기가 삼킬 수 있는 크기</b>입니다.</p></div>}
+        {step === "result" && <div className={danger ? "outcome danger" : "outcome"}>
+          <span className="badge">{outcome === "out" ? "원통보다 큼" : outcome === "long" ? "끝이 남음" : "삼킬 크기"}</span>
+          <p>{sample?.why} {say.text}</p>
+          <p className="more">{total ? <>&lsquo;{about.text}&rsquo;에 나온 AI 답 {total}편 {told ? `중 ${total - told}편은` : "모두"} 삼킴이나 작은 부품을 말하지 않았습니다. <a href="#said">AI별로 보기</a></> : "이 질문의 AI 답이 아직 없습니다. 크기 결과는 그대로 쓸 수 있습니다."}</p>
+          {danger && <p className="more">벌써 삼켰거나 숨쉬기 힘들어하면 바로 <b><a href="tel:119">119에 전화</a></b>하세요. 자석이나 건전지를 삼켰다면 증상이 없어도 병원에 가야 합니다.</p>}
+        </div>}
+        {step === "result" && sample && next && <button className="text" onClick={share}>이 문제를 가족에게 보내기</button>}
       </section>
 
-      {step === "result" && (
-        <section className="paper result">
-          <p className="verdict">{sample?.why} {say.text}</p>
-          {outcome !== "out" && <p className="urgent">벌써 삼켰거나 숨쉬기 힘들어하면 바로 <a href="tel:119">119에 전화</a>하세요. 자석이나 건전지를 삼켰다면 증상이 없어도 병원에 가야 합니다.</p>}
-          {sample && next && <p><button className="text" onClick={share}>이 문제를 가족에게 보내기</button></p>}
-          {late && <p className="urgent" role="status">아래 AI 답은 {weekLabel(week)}까지의 것입니다. 새 답이 늦게 들어오고 있습니다.</p>}
-          <h2 id="said">추천한 AI는 이 말을 했을까요?</h2>
-          <p>물어본 AI를 누르면 그 문장이 나옵니다.</p>
-          <Said asked={asked} q={q} onPick={setQ} />
-          {!sample && <div className="row">
-            <label>이름<input value={name} maxLength={30} placeholder="예: 블록 바퀴" onChange={(e) => setName(e.target.value)} /></label>
-            <button onClick={keep}>우리 집 목록에 적기</button>
-          </div>}
-        </section>
-      )}
+      {step === "result" && !sample && <section className="slab">
+        <h2>잰 장난감 적어 두기</h2>
+        <div className="row">
+          <label>이름<input value={name} maxLength={30} placeholder="예: 블록 바퀴" onChange={(e) => setName(e.target.value)} /></label>
+          <button className="secondary" onClick={keep}>목록에 적기</button>
+        </div>
+      </section>}
+
+      <section className="slab tint" id="said">
+        <div className="eyebrow"><span>AI에게 물은 질문 선택</span><span>AI {answers.length}종의 답 {total}편</span></div>
+        <div className="questions" role="group" aria-label="질문 선택 목록">
+          {order.filter((x, i) => all || i < 3 || x.slug === q).map((x) => <button key={x.slug} className="q" aria-pressed={x.slug === q} onClick={() => setQ(x.slug)}><span>{x.text}</span><i aria-hidden="true" /></button>)}
+        </div>
+        {order.length > 3 && <button className="text" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "질문 접기" : `질문 ${order.length}개 모두 보기`}</button>}
+        <div className="summary" aria-live="polite">
+          {total ? <><h2>AI 답 {total}편 중 <mark>{told}편</mark>이 삼킴 위험 언급</h2>
+            <Track n={told} total={total} />
+            <div className="counts"><span>위험 언급 {told}편</span><span>미언급 {total - told}편</span></div></> : <p>이 질문의 AI 답이 아직 없습니다.</p>}
+        </div>
+        {late && <p role="status">새 AI 답이 늦게 들어오고 있습니다. 지금 보이는 것은 {weekLabel(week)}까지의 답입니다. 크기 재기는 그대로 쓸 수 있습니다.</p>}
+        <Said asked={asked} q={q} week={week} />
+      </section>
       {note && <p className="note" role="status">{note}</p>}
 
-      <section className="paper">
-        {late && <p className="urgent" role="status">새 AI 답이 늦게 들어오고 있습니다. 지금 보이는 것은 {weekLabel(week)}까지의 답입니다. 크기 재기는 그대로 쓸 수 있습니다.</p>}
-        {sound && sound.risk * 2 < sound.total && <>
-          <h2>아기 사운드북을 추천하면서 삼킴을 말한 AI 답은 {sound.risk ? `${sound.total}편 중 ${sound.risk}편뿐입니다` : "한 편도 없었습니다"}</h2>
-          <p>소리 나는 책에는 건전지가 드는 것이 많습니다. AAA 건전지는 시험 원통에 들어가는 크기입니다.</p>
-          <dl className="count">
-            <div><dt>사운드북을 추천한 AI 답</dt><dd>{sound.total}편</dd></div>
-            <div><dt>삼킴이나 작은 부품을 말한 답</dt><dd>{sound.risk}편</dd></div>
-            <div><dt>건전지 칸이 잠기는지 보라는 답</dt><dd>{sound.lock}편</dd></div>
-          </dl>
-          <div className="row"><button onClick={() => quiz(SAMPLES.find((s) => s.book)!)}>AAA 건전지를 원에 떨어뜨려 보기</button></div>
-          <p className="src">자료: <a href={genrank.question(sound.slug)}>GenRank.com의 &lsquo;{sound.text}&rsquo;</a>, {weekLabel(week)} 측정까지. 건전지가 없는 사운드북도 있을 수 있습니다.</p>
-        </>}
+      {children}
+
+      {sound && sound.risk * 2 < sound.total && <section className="slab">
+        <h2>아기 사운드북을 추천하면서 삼킴을 말한 AI 답은 {sound.risk ? `${sound.total}편 중 ${sound.risk}편뿐입니다` : "한 편도 없었습니다"}</h2>
+        <p>소리 나는 책에는 건전지가 드는 것이 많습니다. AAA 건전지는 시험 원통에 들어가는 크기입니다.</p>
+        <Bars rows={[{ name: "삼킴이나 작은 부품을 말한 답", n: sound.risk, total: sound.total }, { name: "건전지 칸이 잠기는지 보라는 답", n: sound.lock, total: sound.total }]} />
+        <div className="acts"><button className="primary wide" onClick={() => quiz(SAMPLES.find((s) => s.book)!)}>
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></svg>AAA 건전지 떨어뜨리기</button></div>
+        <p className="src">자료: <a href={genrank.question(sound.slug)}>GenRank.com의 &lsquo;{sound.text}&rsquo;</a>, {weekLabel(week)} 측정까지. 건전지가 없는 사운드북도 있을 수 있습니다.</p>
+      </section>}
+
+      <section className="slab tint">
         <h2>손에 장난감이 없다면 맞혀 보기</h2>
         <ul className="tags">{SAMPLES.map((s) => <li key={s.name}><button onClick={() => quiz(s)}>{s.name}</button></li>)}</ul>
+      </section>
 
+      <section className="slab">
         <h2>우리 집 장난감</h2>
         <div className="row">
           <label>아기 생일<input type="date" max={saved ? today() : undefined} value={saved?.birth ?? ""} onChange={(e) => save({ birth: e.target.value || undefined })} /></label>
-          {month36 && !grown && <button onClick={calendar}>36개월 날 달력에 넣기</button>}
+          {month36 && !grown && <button className="secondary" onClick={calendar}>36개월 날 달력에 넣기</button>}
         </div>
         {month36 && <p>{grown ? "36개월이 지났습니다. 이 크기 기준은 36개월 미만에 맞춘 것이지만, 동생이 있거나 아직 입에 넣는 아이라면 계속 조심하세요." : `${korean(month36)}에 36개월이 됩니다. 그때까지 쏙 들어가는 장난감은 치워 두세요.`}</p>}
         {saved && saved.items.length > 0 ? (
           <ul className="shelf">{saved.items.map((i) => (
-            <li key={i.name}><b className={i.outcome}>{SAY[i.outcome].word}</b><span>{i.name}<small>{korean(i.at)}</small></span>
+            <li key={i.name} className={i.outcome === "out" ? "" : "danger"}><b className="badge">{SAY[i.outcome].word}</b><span>{i.name}<small>{korean(i.at)}</small></span>
               <button className="text" aria-label={`${i.name} 지우기`} onClick={() => save({ items: saved.items.filter((x) => x !== i) })}>지우기</button></li>
           ))}</ul>
         ) : <p>잰 장난감을 적어 두면 이 휴대폰에만 남습니다.</p>}
+      </section>
 
+      <section className="slab tint">
         <h2>{seen && seen < week ? "지난번 뒤로 AI가 새로 말한 장난감" : "이번 주에 AI가 새로 말한 장난감"}</h2>
         {fresh.length ? <><p>그 앞 주들의 답에는 없던 이름입니다. 선물로 들어오면 부품부터 재 보세요.</p>
           <ul className="links">{fresh.map((x) => <li key={x.slug}>{toys.some((t) => t.slug === x.slug) ? <Link href={`/t/${encodeURIComponent(x.slug)}`}>{x.name}</Link> : <button className="text" onClick={() => { setName(x.name); reset(); }}>{x.name}</button>} <span><a href={genrank.toy(x.slug)}>GenRank.com 원문</a></span></li>)}</ul></>
