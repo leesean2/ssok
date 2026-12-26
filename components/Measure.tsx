@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Bars, { Track } from "@/components/Bars";
+import Lit from "@/components/Lit";
 import Said from "@/components/Said";
 import type { Asked, Sound } from "@/lib/data";
 import { genrank, weekLabel } from "@/lib/site";
@@ -28,12 +29,6 @@ const SAY: Record<Outcome, { word: string; text: string }> = {
   long: { word: "끝이 남아요", text: "폭은 들어가지만 끝이 원통 밖으로 나옵니다. 가늘고 긴 물건은 입에 문 채 넘어지면 다칠 수 있으니 옆에서 지켜보세요." },
   out: { word: "안 들어가요", text: "시험 원통보다 큽니다. 다만 떨어지는 부품이 있으면 그것도 따로 재 보세요. 크다고 안전하다는 뜻은 아닙니다." },
 };
-
-// 삼성 인터넷의 어두운 모드는 배경색과 SVG를 어둡게 바꾸고 이를 막는 선언도 따르지 않는다. canvas는 바꾸지 않아 흰 원을 canvas로 칠한다.
-const Lit = ({ color = "#ffffff" }) => <canvas className="lit" width={1} height={1} ref={(c) => {
-  const x = c?.getContext("2d");
-  if (x) { x.fillStyle = color; x.fillRect(0, 0, 1, 1); }
-}} />;
 
 const YELLOW = "#ffcb00"; // globals.css의 --yellow와 같은 색
 

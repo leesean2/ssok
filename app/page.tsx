@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Bars from "@/components/Bars";
+import Lit from "@/components/Lit";
 import Measure from "@/components/Measure";
 import Quote from "@/components/Quote";
 import Said from "@/components/Said";
@@ -20,7 +21,7 @@ export default function Home() {
       {t.total > 0 && <section className="slab tint" id="ai">
         <h2>삼킴을 얼마나 자주 말하는지는 AI마다 다릅니다</h2>
         <p>장난감, 인형, 보드게임을 물은 질문 {data.questions.length}개에 AI마다 나온 답을 모두 셌습니다. 삼킴이나 작은 부품을 말한 답의 수입니다.</p>
-        <div className="legend" aria-hidden="true"><span className="yes">위험 언급</span><span>미언급</span></div>
+        <div className="legend" aria-hidden="true"><span><i><Lit color="#050505" /></i>위험 언급</span><span><i><Lit color="#e7e5eb" /></i>미언급</span></div>
         <Bars rows={overall.map((r) => ({ name: r.name, n: r.risk, total: r.total }))} />
         <p className="src">보드게임처럼 삼킴 이야기가 덜 필요한 질문도 섞여 있습니다. 많이 말한 AI가 더 안전한 장난감을 추천한다는 뜻은 아닙니다.</p>
         <div className="source"><span>자료: {weekLabel(week)} 측정까지</span><a href={genrank.home}>GenRank.com</a></div>
