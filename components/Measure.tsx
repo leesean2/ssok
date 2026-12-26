@@ -46,13 +46,13 @@ const read = (): Saved => {
 const today = () => new Date().toLocaleDateString("sv-SE");
 const korean = (d: string) => `${d.slice(0, 4)}년 ${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
 
-export default function Measure({ toys, fresh, week, asked, sound, at, children }: { toys: Toy[]; fresh: Toy[]; week: string; asked: Asked[]; sound: Sound; at: string; children: React.ReactNode }) {
+export default function Measure({ toys, fresh, week, asked, sound, at, failed, children }: { toys: Toy[]; fresh: Toy[]; week: string; asked: Asked[]; sound: Sound; at: string; failed?: string; children: React.ReactNode }) {
   const [saved, setSaved] = useState<Saved | null>(null);
   const [step, setStep] = useState<Step>("ring");
   const [outcome, setOutcome] = useState<Outcome>("in");
   const [sample, setSample] = useState<Sample | null>(null);
   const [guess, setGuess] = useState<boolean | null>(null); // 삼킬 크기라고 했는지
-  const [q, setQ] = useState(asked.find((x) => x.baby)?.slug ?? asked[0].slug);
+  const [q, setQ] = useState(asked.find((x) => x.baby)?.slug ?? asked[0]?.slug ?? "");
   const [all, setAll] = useState(false); // 질문 목록을 다 펼쳤는지
   const [late, setLate] = useState(false);
   const [name, setName] = useState("");
@@ -110,7 +110,7 @@ export default function Measure({ toys, fresh, week, asked, sound, at, children 
   const reply = (small: boolean) => { setGuess(small); done(judge(sample!)); };
   const next = SAMPLES[SAMPLES.indexOf(sample!) + 1];
   const right = guess === (outcome === "in" || outcome === "ball");
-  const about = asked.find((x) => x.slug === q)!, answers = about.rows;
+  const about = asked.find((x) => x.slug === q), answers = about?.rows ?? [];
   const total = answers.reduce((n, r) => n + r.n, 0), told = answers.reduce((n, r) => n + r.hits, 0);
   const label = sample?.name ?? (name.trim() || "이 장난감");
   const say = SAY[outcome];
@@ -200,7 +200,7 @@ export default function Measure({ toys, fresh, week, asked, sound, at, children 
         {step === "result" && <div className={danger ? "outcome danger" : "outcome"}>
           <span className="badge">{outcome === "out" ? "원통보다 큼" : outcome === "long" ? "끝이 남음" : "삼킬 크기"}</span>
           <p>{sample?.why} {say.text}</p>
-          <p className="more">{total ? <>&lsquo;{about.text}&rsquo;에 나온 AI 답 {total}편 {told ? `중 ${total - told}편은` : "모두"} 삼킴이나 작은 부품을 말하지 않았습니다. <a href="#said">AI별로 보기</a></> : "이 질문의 AI 답이 아직 없습니다. 크기 결과는 그대로 쓸 수 있습니다."}</p>
+          <p className="more">{about && total ? <>&lsquo;{about.text}&rsquo;에 나온 AI 답 {total}편 {told ? `중 ${total - told}편은` : "모두"} 삼킴이나 작은 부품을 말하지 않았습니다. <a href="#said">AI별로 보기</a></> : "보여 줄 AI 답이 아직 없습니다. 크기 결과는 그대로 쓸 수 있습니다."}</p>
           {danger && <p className="more">벌써 삼켰거나 숨쉬기 힘들어하면 바로 <b><a href="tel:119">119에 전화</a></b>하세요. 자석이나 건전지를 삼켰다면 증상이 없어도 병원에 가야 합니다.</p>}
         </div>}
         {step === "result" && sample && next && <button className="text" onClick={share}>이 문제를 가족에게 보내기</button>}
@@ -223,10 +223,10 @@ export default function Measure({ toys, fresh, week, asked, sound, at, children 
         <div className="summary" aria-live="polite">
           {total ? <><h2>AI 답 {total}편 중 <mark>{told}편</mark>이 삼킴 위험 언급</h2>
             <Track n={told} total={total} />
-            <div className="counts"><span>위험 언급 {told}편</span><span>미언급 {total - told}편</span></div></> : <p>이 질문의 AI 답이 아직 없습니다.</p>}
+            <div className="counts"><span>위험 언급 {told}편</span><span>미언급 {total - told}편</span></div></> : <p>{about ? "이 질문의 AI 답이 아직 없습니다. 다른 질문을 골라 보세요." : "보여 줄 AI 답이 아직 없습니다. 크기 재기는 그대로 쓸 수 있습니다."}</p>}
         </div>
-        {late && <p role="status">새 AI 답이 늦게 들어오고 있습니다. 지금 보이는 것은 {weekLabel(week)}까지의 답입니다. 크기 재기는 그대로 쓸 수 있습니다.</p>}
-        <Said asked={asked} q={q} week={week} />
+        {(failed || late) && <p className="stale" role="status">{failed ? `${korean(failed)}에 GenRank.com에서 새 답을 받지 못했습니다.` : "새 AI 답이 늦게 들어오고 있습니다."} 지금 보이는 것은 {weekLabel(week)}까지의 답입니다. 크기 재기는 그대로 쓸 수 있습니다.</p>}
+        {total > 0 && <Said asked={asked} q={q} week={week} />}
       </section>
       {note && <p className="note" role="status">{note}</p>}
 

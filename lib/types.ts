@@ -4,6 +4,8 @@ export type Answer = { q: string; w: string; m: string; e: string[]; risk: strin
 export type Data = {
   /** 자료를 마지막으로 받은 날 */
   at: string;
+  /** 그 뒤로 새 자료를 받다가 실패한 날. 받으면 사라진다. */
+  failed?: string;
   weeks: string[]; models: Record<string, string>; categories: Record<string, string>;
   questions: Question[]; names: Record<string, string>; answers: Answer[];
 };

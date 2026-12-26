@@ -4,7 +4,6 @@ import { createHash } from "node:crypto";
 
 const BASE = "https://www.genrank.com/api/v2";
 const KEY = process.env.GENRANK_API_KEY;
-if (!KEY) throw new Error("GENRANK_API_KEY가 없습니다. .env.example을 .env로 복사한 뒤 키를 넣어 주세요.");
 export class NotFound extends Error {}
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export let calls = 0;
@@ -12,6 +11,7 @@ let gap = 6100; // 기본 키의 분당 10건. 첫 응답의 헤더를 보고 �
 
 /** immutable: 끝난 주의 응답은 바뀌지 않으므로 .cache에 두고 다시 쓴다. */
 export async function get<T>(path: string, params: Record<string, string> = {}, immutable = false): Promise<T> {
+  if (!KEY) throw new Error("GENRANK_API_KEY가 없습니다. .env.example을 .env로 복사한 뒤 키를 넣어 주세요.");
   const url = `${BASE}${path}?${new URLSearchParams({ language: "ko", ...params })}`;
   const file = `.cache/${createHash("sha1").update(url).digest("hex")}.json`;
   if (immutable) try { return JSON.parse(await readFile(file, "utf8")); } catch {}

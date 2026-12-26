@@ -44,6 +44,17 @@ npm run dev
 
 `.github/workflows/sync.yml`이 화요일 10시(한국 시간)에 자료를 받습니다. 저장소 비밀 값 `GENRANK_API_KEY`가 필요합니다. 키는 수집할 때만 쓰고 화면 코드에는 들어가지 않습니다.
 
+### 자료가 없거나 늦거나 실패할 때
+
+| 상황 | 화면에 나오는 것 | 코드 |
+|---|---|---|
+| GenRank.com API가 오류를 냄 | 지난 답을 그대로 보여 주고, 며칠에 새 답을 받지 못했는지 알림 | `scripts/sync.ts`, `components/Measure.tsx` |
+| 새 답이 아흐레 넘게 안 들어옴 | 늦게 들어오고 있다는 말과 지금 보이는 답의 주 | `components/Measure.tsx` |
+| 질문에 답이 없거나 자료가 비어 있음 | 답이 아직 없다는 말. 크기 재기는 그대로 됨 | `components/Measure.tsx` |
+| 화면이나 다음 화면이 늦게 옴 | 받고 있다는 말, 12초가 지나면 다시 눌러 달라는 말 | `app/page.tsx`, `components/Net.tsx` |
+| 인터넷이 끊김 | 끊겼다는 말. 재던 화면을 지킴 | `components/Net.tsx` |
+| 화면을 열다 오류가 남 | 다시 열기 버튼 | `app/error.tsx` |
+
 ## 쓴 자료
 
 - GenRank.com API v2 (출처: GenRank.com): `https://www.genrank.com/api/v2` 아래 `/runs`, `/models`, `/questions/{slug}/results`. 요청을 보내는 코드는 [`lib/genrank.ts`](lib/genrank.ts), 받은 답을 `data/answers.json`으로 바꾸는 코드는 [`scripts/sync.ts`](scripts/sync.ts)입니다. 답변 전문은 저장하지 않고, 삼킴, 크기, 연령, 건전지 칸을 말한 문장을 하나씩과 답에 나온 이름만 남깁니다.

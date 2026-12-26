@@ -5,6 +5,15 @@ import { calls, get, NotFound } from "../lib/genrank.ts";
 import type { Answer, Data, Question } from "../lib/types.ts";
 
 const WEEKS = 4;
+const FILE = "data/answers.json";
+const save = async (d: Data) => { await writeFile(`${FILE}.tmp`, JSON.stringify(d)); await rename(`${FILE}.tmp`, FILE); };
+
+// 받지 못하면 지난 자료는 그대로 두고 실패한 날만 적어 화면에서 알린다. 실패로 끝내 자동 실행 기록에도 남긴다.
+process.on("uncaughtException", async (e) => {
+  console.error(e);
+  try { await save({ ...JSON.parse(await readFile(FILE, "utf8")), failed: new Date().toISOString().slice(0, 10) }); }
+  finally { process.exit(1); }
+});
 
 type Result = {
   question: { slug: string; text: string };
@@ -38,6 +47,5 @@ if (!answers.some((a) => a.w === weeks[0])) throw new Error("이번 주 답변�
 
 const data: Data = { at: new Date().toISOString().slice(0, 10), weeks, models: active, categories: config.categories, questions: [...questions.values()], names, answers };
 await mkdir("data", { recursive: true });
-await writeFile("data/answers.json.tmp", JSON.stringify(data));
-await rename("data/answers.json.tmp", "data/answers.json");
+await save(data);
 console.log(`질문 ${questions.size}개, 답변 ${answers.length}개, 삼킴을 말한 답 ${answers.filter((a) => a.risk).length}개, 길이까지 적은 답 ${answers.filter((a) => a.size).length}개 (호출 ${calls}건)`);

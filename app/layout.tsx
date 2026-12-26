@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "@fontsource-variable/noto-sans-kr";
 import "./globals.css";
+import Net from "@/components/Net";
 import { genrank, REPO, SITE, STANDARD } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="ko">
       <body>
         <header className="top"><Link className="wordmark" href="/">쏙</Link><span className="std-chip"><i aria-hidden="true" />31.7mm 원통 기준</span></header>
+        <Net />
         <main>{children}</main>
         <footer>
           <p>출처: <a href={genrank.home}>GenRank.com</a>. 답변 수는 이 서비스가 센 값이며 GenRank.com의 순위나 제품의 안전 평가가 아닙니다.</p>

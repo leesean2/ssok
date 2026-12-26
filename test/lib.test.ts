@@ -1,5 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { ics, judge, turns36 } from "../lib/judge.ts";
 import { extract } from "../lib/extract.ts";
 
@@ -42,4 +46,17 @@ test("답변에서 삼킴 문장만 고른다", () => {
   assert.equal(extract("상품 정보에는 최소 연령이 36개월로 표시돼 있어요.").age, "상품 정보에는 최소 연령이 36개월로 표시돼 있어요.");
   assert.equal(extract("쌓는 놀이를 하며 36개월까지 오래 쓸 수 있어요.").age, null);
   assert.equal(extract("작은 부품이 있는지 보세요. 크기는 20cm입니다.").size, null); // 다른 문장의 길이는 세지 않는다
+});
+
+test("자료를 받지 못하면 지난 자료를 지키고 실패한 날을 적는다", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "ssok-"));
+  for (const d of ["config", "data"]) mkdirSync(join(cwd, d));
+  writeFileSync(join(cwd, "config/questions.json"), JSON.stringify({ categories: {}, questions: {} }));
+  const file = join(cwd, "data/answers.json"), old = { at: "2026-12-25", weeks: ["2026-12-20"], answers: [1] };
+  writeFileSync(file, JSON.stringify(old));
+  const { GENRANK_API_KEY: _, ...env } = process.env; // 키가 없으면 요청을 보내기 전에 멈춘다
+  assert.equal(spawnSync(process.execPath, [resolve("scripts/sync.ts")], { cwd, env }).status, 1);
+  const { failed, ...rest } = JSON.parse(readFileSync(file, "utf8"));
+  assert.match(failed, /^\d{4}-\d\d-\d\d$/);
+  assert.deepEqual(rest, old);
 });
