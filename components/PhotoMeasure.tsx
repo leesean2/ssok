@@ -92,7 +92,7 @@ export default function PhotoMeasure() {
       <div className="row" role="radiogroup" aria-label="크기 기준">
         {(Object.keys(REF) as Reference[]).map((k) => (
           <label key={k} className="check">
-            <input type="radio" name="photo-ref" checked={ref === k} onChange={() => { setRef(k); setError(""); if (photo) find(photo, k); }} />{REF[k].name}
+            <input type="radio" name="photo-ref" checked={ref === k} onChange={() => { setRef(k); setError(""); if (photo) find(photo, k); }} />{REF[k].name}{ref === k && " ✓"}
           </label>
         ))}
       </div>

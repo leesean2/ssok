@@ -75,6 +75,7 @@ main { display: flex; flex-direction: column; gap: 14px; padding: 0 12px; }
 mark { padding: 1px 6px; margin-right: 2px; border-radius: 5px; background: var(--yellow); color: #000; }
 h1 mark { position: relative; }
 .nest { margin-top: 14px; }
+.nest > h2 + *, .nest > p { margin-top: 10px; }
 .photo-link { display: flex; align-items: center; justify-content: center; }
 .photo-pick { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 10px; cursor: pointer; }
 .photo-pick:focus-within { outline: 2px solid var(--ink); }
