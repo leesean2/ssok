@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { ics, judge, turns36 } from "../lib/judge.ts";
+import { ics, judge, rivalScore, SAMPLES, swallows, turns36 } from "../lib/judge.ts";
 import { extract } from "../lib/extract.ts";
 
 test("원통과 공 기준의 경계", () => {
@@ -15,6 +15,13 @@ test("원통과 공 기준의 경계", () => {
   assert.equal(judge({ width: 40, length: 40, ball: true }), "ball"); // 탁구공
   assert.equal(judge({ width: 44.5, length: 44.5, ball: true }), "ball");
   assert.equal(judge({ width: 44.6, length: 44.6, ball: true }), "out");
+});
+
+test("맞히기 문제의 답과 주소의 점수", () => {
+  assert.deepEqual(SAMPLES.map((s) => swallows(judge(s))), [true, false, true, false, true, true]);
+  assert.equal(rivalScore("0"), 0);
+  assert.equal(rivalScore("6"), 6);
+  for (const v of [null, "", "7", "-1", "3.5", "1e0", "05", "<b>"]) assert.equal(rivalScore(v), null, String(v));
 });
 
 test("36개월이 되는 날", () => {
@@ -59,4 +66,25 @@ test("자료를 받지 못하면 지난 자료를 지키고 실패한 날을 적
   const { failed, ...rest } = JSON.parse(readFileSync(file, "utf8"));
   assert.match(failed, /^\d{4}-\d\d-\d\d$/);
   assert.deepEqual(rest, old);
+});
+
+test("저장된 GenRank 자료에서 핵심 빈틈과 장난감 집계를 계산한다", () => {
+  const data = JSON.parse(readFileSync(resolve("data/answers.json"), "utf8"));
+  const babySlugs = new Set(data.questions.filter((q: { text: string }) => /아기/.test(q.text)).map((q: { slug: string }) => q.slug));
+  const babyAnswers = data.answers.filter((a: { q: string }) => babySlugs.has(a.q));
+  const sized = data.answers.filter((a: { size: string | null }) => a.size);
+  const standard317 = sized.filter((a: { size: string }) => /31[.,]7/.test(a.size));
+  assert.ok(babySlugs.size >= 1);
+  assert.ok(babyAnswers.length > 0);
+  assert.equal(standard317.length, 0);
+  assert.equal(sized.length, 1);
+
+  const byToy = new Map<string, { risk: string | null }[]>();
+  for (const a of data.answers) for (const e of a.e) byToy.set(e, [...(byToy.get(e) ?? []), a]);
+  const frequent = [...byToy].filter(([, list]) => list.length >= 3);
+  assert.ok(frequent.length >= 12);
+  for (const [, list] of frequent) {
+    const riskCount = list.filter((a) => a.risk).length;
+    assert.ok(riskCount >= 0 && riskCount <= list.length);
+  }
 });

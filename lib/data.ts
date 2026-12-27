@@ -48,8 +48,36 @@ for (const a of data.answers) for (const e of a.e) byToy.set(e, [...(byToy.get(e
 
 /** 답변 3편 이상에 나온 이름. 많이 나온 순서이며 품질이나 안전의 순서가 아니다. */
 export const toys = [...byToy].filter(([, list]) => list.length >= 3)
-  .map(([slug, list]) => ({ slug, name: data.names[slug], list }))
+  .map(([slug, list]) => {
+    const riskCount = list.filter((a) => a.risk).length;
+    const firstQuestion = [...list].sort((a, b) => b.w.localeCompare(a.w))[0]?.q ?? "";
+    return { slug, name: data.names[slug], list, riskCount, missCount: list.length - riskCount, firstQuestion };
+  })
   .sort((a, b) => b.list.length - a.list.length || a.name.localeCompare(b.name, "ko"));
+
+/** 아기를 두고 물은 질문의 집계. 삼킴 미언급 편수와 36개월 이상 표시 제품 포함 편수를 함께 센다. */
+const babySlugs = new Set(data.questions.filter((q) => /아기/.test(q.text)).map((q) => q.slug));
+const babyAnswers = data.answers.filter((a) => babySlugs.has(a.q));
+const babyRisk = babyAnswers.filter((a) => a.risk).length;
+export const babyStats = {
+  questions: babySlugs.size,
+  total: babyAnswers.length,
+  risk: babyRisk,
+  miss: babyAnswers.length - babyRisk,
+  age: babyAnswers.filter((a) => a.age).length,
+};
+export type BabyStats = typeof babyStats;
+
+/** 전체 답변에서 삼킴 경고, 숫자 크기 안내, 실제 31.7mm 기준 언급 여부를 센다. */
+const allSized = data.answers.filter((a) => a.size);
+export const sizeStats = {
+  total: data.answers.length,
+  risk: data.answers.filter((a) => a.risk).length,
+  size: allSized.length,
+  standard317: allSized.filter((a) => /31[.,]7/.test(a.size!)).length,
+  firstSized: allSized[0] ? { text: allSized[0].size!, m: allSized[0].m, w: allSized[0].w, q: allSized[0].q, modelName: model(allSized[0].m), questionText: question(allSized[0].q)?.text ?? "" } : null,
+};
+export type SizeStats = typeof sizeStats;
 
 /** 이번 주에 나왔지만 그 앞 주들에는 없던 이름 */
 export const fresh = data.weeks.length < 2 ? [] : [...byToy].filter(([, l]) => l.every((a) => a.w === week)).map(([slug, l]) => ({ slug, name: data.names[slug], n: l.length }))

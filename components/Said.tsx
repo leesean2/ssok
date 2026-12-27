@@ -13,7 +13,14 @@ export default function Said({ asked, q, week }: { asked: Asked[]; q: string; we
         const other = [...x.rows.slice(i + 1), ...x.rows.slice(0, i)].find((o) => o.risk); // 늘 같은 AI만 모범으로 인용하지 않게 다음 줄부터 찾는다
         return (
         <li key={x.slug + r.name}><details>
-          <summary><span className="bar-name">{r.name}</span><span className={r.n && !r.hits ? "bar-val none" : "bar-val"}>{!r.n ? "답 없음" : r.hits ? `${r.n}편 중 ${r.hits}편이 말함` : `${r.n}편 모두 말 안 함`}</span><Track n={r.hits} total={r.n} /></summary>
+          <summary>
+            <span className="bar-name">{r.name}</span>
+            <span className={r.n && !r.hits ? "bar-val none" : "bar-val"}>
+              {!r.n ? "답 없음" : r.hits ? `${r.n}편 중 ${r.hits}편이 말함` : `${r.n}편 모두 말 안 함`}
+              <svg className="chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+            </span>
+            <Track n={r.hits} total={r.n} />
+          </summary>
           {r.risk ? <p>&ldquo;{r.risk.text}&rdquo; <small>{weekLabel(r.risk.w)}</small></p>
             : <p>{r.n ? "이 AI의 답에는 삼킴이나 작은 부품을 말한 문장이 없었습니다." : "이 질문에 대한 이 AI의 답이 자료에 없습니다."}{other && <> {other.name}의 답에는 이렇게 나옵니다. &ldquo;{other.risk!.text}&rdquo;</>}</p>}
           {r.age && <p>36개월 이상으로 표시된 제품도 답에 있었습니다. &ldquo;{r.age.text}&rdquo; <small>{weekLabel(r.age.w)}</small></p>}

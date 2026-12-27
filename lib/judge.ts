@@ -18,6 +18,23 @@ export function judge(x: { width: number; length: number; ball?: boolean }): Out
   return x.length <= DEEP ? "in" : "long";
 }
 
+/** 아기가 삼킬 수 있다고 보는 결과 */
+export const swallows = (o: Outcome) => o === "in" || o === "ball";
+
+export type Sample = { name: string; width: number; length: number; ball?: boolean; square?: boolean; why: string; book?: boolean };
+// 맞히기 문제. 한쪽 답만 눌러서는 다 맞지 않게 섞는다.
+export const SAMPLES: Sample[] = [
+  { name: "탁구공", width: 40, length: 40, ball: true, why: "지름 40mm라 원통에는 안 들어가지만, 공은 44.5mm 구멍으로 봅니다." },
+  { name: "한 변 4cm 나무 블록", width: 40, length: 40, square: true, why: "탁구공과 똑같이 4cm지만 네모라 원통에 걸립니다. 공은 목을 막기 쉬워 기준이 더 엄합니다." },
+  { name: "지름 3cm 블록", width: 30, length: 30, why: "AI가 삼킬 위험이 없다고 한 크기가 지름 3cm부터였습니다." },
+  { name: "지름 4.5cm 고무공", width: 45, length: 45, ball: true, why: "공을 보는 44.5mm 구멍보다 0.5mm 큽니다. 눌려서 작아지는 공은 따로 조심하세요." },
+  { name: "500원 동전", width: 26.5, length: 26.5, why: "지름 26.5mm입니다." },
+  { name: "AAA 건전지", width: 10.5, length: 44.5, why: "폭 10.5mm, 길이 44.5mm입니다. 건전지는 크기와 상관없이 삼키면 위험합니다. 건전지 칸이 나사로 잠기는지 확인하세요.", book: true },
+];
+
+/** 주소의 quiz 값. 0부터 문제 수까지의 정수만 받는다. */
+export const rivalScore = (v: string | null) => (v !== null && /^\d$/.test(v) && +v <= SAMPLES.length ? +v : null);
+
 /** 태어난 날에서 36개월이 되는 날. 그달에 없는 날(2월 29일)은 그달 마지막 날로 한다. */
 export function turns36(birth: string): string {
   const [y, m, d] = birth.split("-").map(Number);
