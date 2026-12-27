@@ -4,7 +4,7 @@
 
 ## 쓰는 순서
 
-<p><img src="docs/first.png" width="200" alt="부품을 흰 원에 올리는 첫 화면"> <img src="docs/result.png" width="200" alt="쏙이라는 결과 아래에 AI 답 24편 중 10편이 삼킴을 말하지 않았다고 나오는 화면"> <img src="docs/said.png" width="200" alt="질문을 고르면 AI마다 삼킴을 몇 번 말했는지 막대로 보여 주는 화면"> <img src="docs/book.png" width="200" alt="아기 장난감을 물었을 때 AI가 말하지 않은 3가지를 모아 보여 주는 화면"></p>
+<p><img src="docs/first.png" width="200" alt="부품을 흰 원에 올리는 첫 화면"> <img src="docs/result.png" width="200" alt="쏙이라는 결과 아래에 AI 답 24편 중 10편이 삼킴을 말하지 않았다고 나오는 화면"> <img src="docs/said.png" width="200" alt="질문을 고르면 AI마다 삼킴을 몇 번 말했는지 막대로 보여 주는 화면"> <img src="docs/book.png" width="200" alt="아기 장난감을 물었을 때 AI 답에서 찾은 3가지를 모아 보여 주는 화면"> <img src="docs/photo.png" width="200" alt="카드 옆에 놓은 물건을 사진에서 알아서 재어 삼킬 크기라고 알려 주는 화면"></p>
 
 1. 부품을 흰 원(지름 31.7mm)에 올립니다. 원 안의 십자 기준선과 치수선으로 위치를 맞추고, 상단 보정 바에서 신용카드나 교통카드로 화면 크기를 5초 만에 맞출 수 있습니다.
 2. **테두리가 남아요**(원 안에 쏙) / **밖으로 나와요**(원보다 큼) 도식 카드를 고르면, 화면 크기를 아직 맞추지 않았다면 카드로 맞춘 뒤, 실제 크기가 된 원에서 다시 보고 고릅니다.
