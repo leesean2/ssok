@@ -36,6 +36,7 @@ export const gap = asked.filter((x) => x.baby).map((x) => ({
 
 /** 아기를 두고 물었는데 36개월 이상으로 표시된 제품이 가장 자주 나온 답 */
 export const early = asked.flatMap((x) => x.rows.map((r) => ({ ...r, slug: x.slug, q: x.text }))).filter((r) => r.aged > 1).sort((a, b) => b.aged - a.aged)[0];
+export type Early = typeof early;
 
 /** 사운드북을 물은 답. 건전지가 드는 장난감인데 삼킴과 건전지 칸을 얼마나 말했는지 센다. */
 const book = data.questions.find((q) => q.text.includes("사운드북"));

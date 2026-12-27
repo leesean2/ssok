@@ -3,9 +3,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Bars, { Track } from "@/components/Bars";
 import Lit from "@/components/Lit";
+import PhotoMeasure from "@/components/PhotoMeasure";
 import QrBox from "@/components/QrBox";
 import Said from "@/components/Said";
-import type { Asked, BabyStats, SizeStats, Sound } from "@/lib/data";
+import type { Asked, BabyStats, Early, SizeStats, Sound } from "@/lib/data";
 import { BALL, CARD, DEEP, HOLE, ics, judge, rivalScore, SAMPLES, SHALLOW, swallows, turns36, type Outcome, type Sample } from "@/lib/judge";
 import { renderQuizCard, renderResultCard, shareOrDownloadCard } from "@/lib/shareCard";
 import { genrank, SITE, weekLabel } from "@/lib/site";
@@ -48,6 +49,7 @@ export default function Measure({
   sound,
   babyStats,
   sizeStats,
+  early,
   at,
   failed,
   children,
@@ -59,6 +61,7 @@ export default function Measure({
   sound: Sound;
   babyStats: BabyStats;
   sizeStats: SizeStats;
+  early: Early;
   at: string;
   failed?: string;
   children: React.ReactNode;
@@ -224,6 +227,8 @@ export default function Measure({
       });
       const msg = await shareOrDownloadCard({ blob, filename: `ssok-${outcome}.png`, text, url });
       if (msg) setNote(msg);
+    } catch {
+      setNote("공유 그림을 만들지 못했습니다. 다시 눌러 주세요.");
     } finally {
       setSharing(false);
     }
@@ -256,6 +261,8 @@ export default function Measure({
       });
       const msg = await shareOrDownloadCard({ blob, filename: `ssok-quiz-${score}.png`, text, url });
       if (msg) setNote(msg);
+    } catch {
+      setNote("공유 그림을 만들지 못했습니다. 다시 눌러 주세요.");
     } finally {
       setSharing(false);
     }
@@ -558,6 +565,7 @@ export default function Measure({
           {step === "ring" && (
             <div className="acts">
               <button className="secondary wide" onClick={() => quiz(SAMPLES[0])}>30초 삼킴 감각 테스트 ({SAMPLES.length}문제)</button>
+              <a className="text photo-link wide" href="#photo">바닥에 있는 물건은 사진으로 재기</a>
             </div>
           )}
 
@@ -610,18 +618,27 @@ export default function Measure({
       {/* Right Scroll Column: Dark 3-Findings + Toy Fact-Checker + AI Breakdown + Home Log */}
       <div className="split-right">
         {/* P0-3 Dark Editorial 3-Findings Impact Card */}
-        <section className="slab dark-impact" aria-label="AI 답변에서 확인된 3가지 빈틈">
+        <section className="slab dark-impact" aria-label="AI 답변에서 찾은 3가지">
           <div className="impact-head">
             <span className="impact-kicker">실제 AI 답 {sizeStats.total}편 분석</span>
-            <h2>아기 장난감을 물었을 때 AI가 말하지 않은 3가지</h2>
+            <h2>아기 장난감을 물었을 때 AI 답에서 찾은 3가지</h2>
           </div>
 
           <div className="impact-grid">
             <article className="impact-item">
+              <div className="impact-num">{babyStats.age}<span> / {babyStats.total}편</span></div>
+              <h3>아기 장난감을 물었는데 36개월 이상 제품</h3>
+              {early?.age && (
+                <p>&lsquo;{early.q}&rsquo;에 {early.name}의 답은 이렇게 적었습니다. &ldquo;{early.age.text}&rdquo; ({weekLabel(early.age.w)})</p>
+              )}
+              <a className="impact-src" href={early ? genrank.question(early.slug) : genrank.home}>GenRank 원문</a>
+            </article>
+
+            <article className="impact-item">
               <div className="impact-num">{sizeStats.standard317}<span> / {sizeStats.total}편</span></div>
               <h3>31.7mm 기준을 알려준 답</h3>
-              <p>크기를 숫자로 적은 답은 단 {sizeStats.size}편뿐이었고, 그마저 &lsquo;지름 3cm 이상&rsquo;을 안전 크기로 들었습니다.</p>
-              {block3Sample && (
+              <p>{sizeStats.firstSized ? <>크기를 숫자로 적은 답은 {sizeStats.size}편이었습니다. &ldquo;{sizeStats.firstSized.text}&rdquo;</> : "크기를 숫자로 적은 답은 없었습니다."}</p>
+              {block3Sample && /3\s*cm/.test(sizeStats.firstSized?.text ?? "") && (
                 <button className="impact-btn" onClick={() => quiz(block3Sample)}>3cm 블록 대 보기 →</button>
               )}
             </article>
@@ -640,18 +657,21 @@ export default function Measure({
               </article>
             )}
 
-            <article className="impact-item">
-              <div className="impact-num">{babyStats.miss}<span> / {babyStats.total}편</span></div>
-              <h3>아기 질문 답의 삼킴 미언급</h3>
-              <p>아기 장난감 질문 {babyStats.questions}개 답 중 {babyStats.age}편에는 최소 연령 36개월 이상 표시 제품이 섞여 있었습니다.</p>
-              <a className="impact-src" href="#said">질문별 AI 답변 보기 ↓</a>
-            </article>
           </div>
 
           <div className="impact-foot">
             <span>자료: <a href={genrank.home}>GenRank.com</a> · {weekLabel(week)} 측정까지</span>
             <span>매주 화요일 갱신 ({at})</span>
           </div>
+        </section>
+
+        <PhotoMeasure />
+
+        {/* P0-2 Quiz Chips Card */}
+        <section className="slab">
+          <h2>손에 장난감이 없다면 맞혀 보기</h2>
+          <p className="src">탁구공, AAA 건전지, 3cm 블록이 실제로 원통에 들어가는지 6문제로 확인하세요.</p>
+          <ul className="tags">{SAMPLES.map((s) => <li key={s.name}><button onClick={() => quiz(s)}>{s.name}</button></li>)}</ul>
         </section>
 
         {/* P0-3 Toy AI Fact-Checker */}
@@ -719,13 +739,6 @@ export default function Measure({
               <button className="primary" onClick={() => reset(toyQuery.trim())}>&lsquo;{toyQuery.trim()}&rsquo; 바로 재기</button>
             </div>
           )}
-        </section>
-
-        {/* P0-2 Quiz Chips Card */}
-        <section className="slab">
-          <h2>손에 장난감이 없다면 맞혀 보기</h2>
-          <p className="src">탁구공, AAA 건전지, 3cm 블록이 실제로 원통에 들어가는지 6문제로 확인하세요.</p>
-          <ul className="tags">{SAMPLES.map((s) => <li key={s.name}><button onClick={() => quiz(s)}>{s.name}</button></li>)}</ul>
         </section>
 
         {/* Personal Toy Log & 36-Month Calendar */}

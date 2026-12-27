@@ -18,6 +18,17 @@ export function judge(x: { width: number; length: number; ball?: boolean }): Out
   return x.length <= DEEP ? "in" : "long";
 }
 
+export const CARD_LONG = 85.6; // 신용카드 긴 변
+
+/** 사진으로 잰 값은 err 비율만큼 틀릴 수 있다. 가장 작게 봐도 안 들어갈 때만 out, 가장 크게 봐도 들어갈 때만 in. */
+export function photoJudge(x: { width: number; length: number; ball?: boolean }, err: number): "in" | "maybe" | "out" {
+  // 긴 쪽과 폭을 바꿔 눌러도 같은 판정이 나오게 한다.
+  const width = Math.min(x.width, x.length), length = Math.max(x.width, x.length);
+  const scaled = (k: number) => judge({ ...x, width: width * k, length: length * k });
+  if (scaled(1 - err) === "out") return "out";
+  return swallows(scaled(1 + err)) ? "in" : "maybe";
+}
+
 /** 아기가 삼킬 수 있다고 보는 결과 */
 export const swallows = (o: Outcome) => o === "in" || o === "ball";
 

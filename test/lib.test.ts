@@ -4,7 +4,8 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { ics, judge, rivalScore, SAMPLES, swallows, turns36 } from "../lib/judge.ts";
+import { ics, judge, rivalScore, SAMPLES, swallows, turns36, photoJudge } from "../lib/judge.ts";
+import { detect } from "../lib/detect.ts";
 import { extract } from "../lib/extract.ts";
 
 test("원통과 공 기준의 경계", () => {
@@ -68,23 +69,66 @@ test("자료를 받지 못하면 지난 자료를 지키고 실패한 날을 적
   assert.deepEqual(rest, old);
 });
 
-test("저장된 GenRank 자료에서 핵심 빈틈과 장난감 집계를 계산한다", () => {
+// 자료는 매주 바뀌고, 자동 갱신은 받기 전에 이 검사를 돌린다. 지난 주의 숫자를 못 박으면 갱신이 멈춘다.
+test("저장된 GenRank 자료의 모양이 화면이 읽는 대로다", () => {
   const data = JSON.parse(readFileSync(resolve("data/answers.json"), "utf8"));
-  const babySlugs = new Set(data.questions.filter((q: { text: string }) => /아기/.test(q.text)).map((q: { slug: string }) => q.slug));
-  const babyAnswers = data.answers.filter((a: { q: string }) => babySlugs.has(a.q));
-  const sized = data.answers.filter((a: { size: string | null }) => a.size);
-  const standard317 = sized.filter((a: { size: string }) => /31[.,]7/.test(a.size));
-  assert.ok(babySlugs.size >= 1);
-  assert.ok(babyAnswers.length > 0);
-  assert.equal(standard317.length, 0);
-  assert.equal(sized.length, 1);
+  assert.ok(data.weeks.length > 0 && data.answers.length > 0);
+  assert.ok(data.questions.some((q: { text: string }) => /아기/.test(q.text)));
+  for (const a of data.answers) assert.ok(Array.isArray(a.e) && data.models[a.m] && data.weeks.includes(a.w));
+});
 
-  const byToy = new Map<string, { risk: string | null }[]>();
-  for (const a of data.answers) for (const e of a.e) byToy.set(e, [...(byToy.get(e) ?? []), a]);
-  const frequent = [...byToy].filter(([, list]) => list.length >= 3);
-  assert.ok(frequent.length >= 12);
-  for (const [, list] of frequent) {
-    const riskCount = list.filter((a) => a.risk).length;
-    assert.ok(riskCount >= 0 && riskCount <= list.length);
-  }
+test("사진 판정은 오차 안에서 들어갈 수 있으면 크다고 하지 않는다", () => {
+  assert.equal(photoJudge({ width: 20, length: 30 }, 0.15), "in");
+  assert.equal(photoJudge({ width: 34, length: 40 }, 0.15), "maybe"); // 31.7보다 크게 쟀어도 오차 안이다
+  assert.equal(photoJudge({ width: 40, length: 40 }, 0.15), "out");
+  assert.equal(photoJudge({ width: 48, length: 48, ball: true }, 0.15), "maybe"); // 공은 44.5로 본다
+});
+
+test("사진에서 기울어진 카드와 물건을 찾는다", () => {
+  const w = 300, h = 200, rgba = new Uint8ClampedArray(w * h * 4).fill(60);
+  const paint = (cx: number, cy: number, a: number, b: number, deg: number) => {
+    const c = Math.cos((deg * Math.PI) / 180), s = Math.sin((deg * Math.PI) / 180);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const u = (x - cx) * c + (y - cy) * s, v = (y - cy) * c - (x - cx) * s;
+      if (Math.abs(u) <= a / 2 && Math.abs(v) <= b / 2) rgba.fill(230, 4 * (y * w + x), 4 * (y * w + x) + 3);
+    }
+  };
+  paint(90, 90, 120, 76, 70);
+  assert.equal(detect(rgba, w, h, "card"), null); // 물건이 없으면 직접 누르게 한다
+  paint(220, 100, 50, 30, 20);
+  const p = detect(rgba, w, h, "card")!;
+  const len = (i: number) => Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]);
+  assert.ok(Math.abs(len(0) - 120) < 3 && Math.abs(len(2) - 50) < 3 && Math.abs(len(4) - 30) < 3);
+  assert.equal(detect(rgba, w, h, "coin"), null); // 동전이 없다
+});
+
+test("사진 판정은 긴 쪽과 폭을 바꿔 눌러도 같다", () => {
+  assert.equal(photoJudge({ width: 50, length: 20 }, 0.1), photoJudge({ width: 20, length: 50 }, 0.1));
+});
+
+test("기준이 헷갈리는 사진은 직접 누르게 한다", () => {
+  const w = 300, h = 400;
+  const img = (...shapes: [number, number, number, number, boolean?][]) => {
+    const d = new Uint8ClampedArray(w * h * 4).fill(60);
+    for (const [cx, cy, a, b, round] of shapes) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const u = (x - cx) / a * 2, v = (y - cy) / b * 2;
+      if (round ? u * u + v * v <= 1 : Math.abs(u) <= 1 && Math.abs(v) <= 1) d.fill(230, 4 * (y * w + x), 4 * (y * w + x) + 3);
+    }
+    return d;
+  };
+  assert.equal(detect(img([75, 100, 40, 40, true], [200, 250, 68, 68, true]), w, h, "coin"), null); // 동전과 큰 공
+  // 카드가 다른 것과 겹쳐 안 잡히고, 카드 모양 지우개만 남은 경우
+  assert.equal(detect(img([100, 100, 129, 81], [170, 145, 40, 40], [150, 300, 64, 40]), w, h, "card"), null);
+});
+
+test("옅은 그림자가 붙어도 물건만 잰다", () => {
+  const w = 300, h = 400, d = new Uint8ClampedArray(w * h * 4).fill(60);
+  const paint = (x0: number, y0: number, a: number, b: number, v: number) => {
+    for (let y = y0; y < y0 + b; y++) for (let x = x0; x < x0 + a; x++) d.fill(v, 4 * (y * w + x), 4 * (y * w + x) + 3);
+  };
+  paint(40, 40, 129, 81, 230); // 카드
+  paint(90, 220, 60, 30, 130); paint(40, 250, 110, 40, 130); // 그림자
+  paint(40, 250, 60, 40, 230); // 물건
+  const p = detect(d, w, h, "card")!;
+  assert.ok(Math.abs(Math.hypot(p[3][0] - p[2][0], p[3][1] - p[2][1]) - 60) < 3);
 });

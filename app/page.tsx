@@ -33,11 +33,18 @@ export default function Home() {
         sound={sound}
         babyStats={babyStats}
         sizeStats={sizeStats}
+        early={early}
         at={data.at}
         failed={data.failed}
       >
+        <section className="slab">
+          <details className="dir-details">
+            <summary>
+              <h2>AI끼리 견줘 보기</h2>
+              <svg className="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+            </summary>
         {t.total > 0 && (
-          <section className="slab" id="ai">
+          <div className="nest" id="ai">
             <h2>삼킴을 얼마나 자주 말하는지는 AI마다 다릅니다</h2>
             <p className="src">장난감, 인형, 보드게임을 물은 질문 {data.questions.length}개에 AI마다 나온 답을 모두 셌습니다. 삼킴이나 작은 부품을 말한 답의 수입니다.</p>
             <div className="legend" aria-hidden="true">
@@ -47,27 +54,19 @@ export default function Home() {
             <Bars rows={overall.map((r) => ({ name: r.name, n: r.risk, total: r.total }))} />
             <p className="src">보드게임처럼 삼킴 이야기가 덜 필요한 질문도 섞여 있습니다. 많이 말한 AI가 더 안전한 장난감을 추천한다는 뜻은 아닙니다.</p>
             <div className="source"><span>자료: {weekLabel(week)} 측정까지</span><a href={genrank.home}>GenRank.com</a></div>
-          </section>
+          </div>
         )}
 
         {gap && (
-          <section className="slab">
+          <div className="nest">
             <h2>가장 크게 갈린 질문</h2>
             <p className="src">&lsquo;{gap.text}&rsquo;에 {gap.all.join(", ")}의 답은 매주 삼킴이나 작은 부품을 말했습니다. {gap.none.join(", ")}의 답은 한 번도 말하지 않았습니다.</p>
             <Said asked={[gap]} q={gap.slug} week={week} />
-          </section>
+          </div>
         )}
 
-        {early && (
-          <section className="slab">
-            <h2>아기 것을 물었는데 36개월 이상 제품이 나옵니다</h2>
-            <p className="src">&lsquo;{early.q}&rsquo;에 대한 {early.name}의 답 {early.n}편 중 {early.aged}편에는 36개월 이상으로 표시된 제품이 있었습니다. 이 AI는 연령 표시를 함께 알려 주었습니다. 연령을 적지 않은 답은 셀 수 없어, 다른 AI가 이런 제품을 덜 추천했다는 뜻은 아닙니다.</p>
-            <figure className="quote">
-              <blockquote>{early.age!.text}</blockquote>
-              <figcaption>{early.name}, {weekLabel(early.age!.w)}. 질문: <a href={genrank.question(early.slug)}>{early.q}</a></figcaption>
-            </figure>
-          </section>
-        )}
+          </details>
+        </section>
 
         {t.total > 0 && (
           <>

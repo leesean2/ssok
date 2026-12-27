@@ -74,6 +74,13 @@ main { display: flex; flex-direction: column; gap: 14px; padding: 0 12px; }
 .slab > p, .slab > .button, .slab > button { margin-top: 10px; }
 mark { padding: 1px 6px; margin-right: 2px; border-radius: 5px; background: var(--yellow); color: #000; }
 h1 mark { position: relative; }
+.nest { margin-top: 14px; }
+.photo-link { display: flex; align-items: center; justify-content: center; }
+.photo-pick { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 10px; cursor: pointer; }
+.photo-pick:focus-within { outline: 2px solid var(--ink); }
+.photo { display: block; width: 100%; margin-block: 8px; border-radius: 12px; cursor: crosshair; }
+.row .check { display: flex; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; white-space: nowrap; }
+.row .check input { width: 22px; height: 22px; margin: 0; padding: 0; flex: none; accent-color: var(--ink); }
 .eyebrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
 
 /* 버튼 */
